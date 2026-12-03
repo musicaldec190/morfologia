@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Morfología FC vs Sintaxis CF — Pizarra y Partido</title>
   <style>
     :root {
@@ -41,7 +41,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 1.2rem;
+      padding: 1rem;
+      overflow-x: hidden;
     }
 
     .board-container {
@@ -51,7 +52,7 @@
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.15);
-      padding: 2rem;
+      padding: 1.75rem;
       position: relative;
       overflow: hidden;
     }
@@ -73,8 +74,8 @@
     /* Botón de Ruedita de Ajustes */
     .settings-trigger {
       position: absolute;
-      top: 1.2rem;
-      right: 1.2rem;
+      top: 1.1rem;
+      right: 1.1rem;
       width: 44px;
       height: 44px;
       border-radius: 50%;
@@ -116,8 +117,8 @@
     /* Panel Desplegable de Sonido */
     .settings-popover {
       position: absolute;
-      top: 4.3rem;
-      right: 1.2rem;
+      top: 4.2rem;
+      right: 1.1rem;
       width: 295px;
       background: rgba(11, 22, 8, 0.96);
       backdrop-filter: blur(12px);
@@ -132,9 +133,7 @@
       animation: fadeSlide 0.18s ease-out;
     }
 
-    .settings-popover.visible {
-      display: flex;
-    }
+    .settings-popover.visible { display: flex; }
 
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(-8px) scale(0.97); }
@@ -261,9 +260,7 @@
       z-index: 1;
     }
 
-    .lineup-view.hidden {
-      display: none;
-    }
+    .lineup-view.hidden { display: none; }
 
     .left-column {
       display: flex;
@@ -272,7 +269,6 @@
       gap: 1.25rem;
     }
 
-    /* Selector de equipo en pantalla de alineaciones */
     .team-switcher {
       display: inline-flex;
       background: rgba(10, 22, 7, 0.85);
@@ -368,7 +364,6 @@
       box-shadow: 0 6px 20px rgba(250, 204, 21, 0.55);
     }
 
-    /* Tarjeta de información del jugador */
     .info-card {
       background: rgba(13, 27, 9, 0.88);
       backdrop-filter: blur(8px);
@@ -621,16 +616,9 @@
       transform: translateX(-50%);
     }
 
-    .team-pitch-layer {
-      position: absolute;
-      inset: 0;
-    }
+    .team-pitch-layer { position: absolute; inset: 0; }
+    .team-pitch-layer.hidden { display: none; }
 
-    .team-pitch-layer.hidden {
-      display: none;
-    }
-
-    /* Botones de jugadores */
     .player-node {
       position: absolute;
       width: 54px;
@@ -669,7 +657,6 @@
     .player-node.verb-node { background: var(--player-orange); color: #1f2937; }
     .player-node.noun-node { background: var(--player-peach); color: #1f2937; }
 
-    /* Portero genérico sin nombre ni interacción */
     .player-node.gk-dummy {
       background: #1e293b;
       border: 2.5px solid rgba(255, 255, 255, 0.65);
@@ -679,12 +666,10 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
-    /* Jugadores de Sintaxis (1ª, 2ª, 3ª ev) */
     .player-node.syn-1ev { background: #fed7aa; color: #1f2937; }
     .player-node.syn-2ev { background: #86efac; color: #1f2937; }
     .player-node.syn-3ev { background: #fb923c; color: #1f2937; }
 
-    /* Bloqueados (2ª y 3ª evaluación de Sintaxis) */
     .player-node.locked {
       opacity: 0.48;
       filter: grayscale(0.45);
@@ -719,7 +704,7 @@
       pointer-events: none;
     }
 
-    /* Posiciones Morfología FC (4-4-1 + Portero genérico) */
+    /* Posiciones Morfología FC */
     #pos-Int { top: 39%; left: 52%; }
     #pos-Vb  { top: 47%; left: 10%; }
     #pos-Adv { top: 47%; left: 91%; }
@@ -731,7 +716,7 @@
     #pos-Adj { top: 72%; left: 86%; }
     #pos-GK-morfo { top: 93%; left: 50%; }
 
-    /* Posiciones Sintaxis CF (3 líneas de evaluación: 1ª, 2ª, 3ª ev + Portero) */
+    /* Posiciones Sintaxis CF */
     #pos-CC     { top: 42%; left: 22%; }
     #pos-Atri   { top: 39%; left: 50%; }
     #pos-PvoSj  { top: 42%; left: 78%; }
@@ -744,50 +729,71 @@
     #pos-GK-syn { top: 93%; left: 50%; }
 
     /* ==========================================================
-       VISTA 2: MODO PARTIDO JUGABLE (Morfología FC vs Sintaxis CF)
+       VISTA 2: MODO PARTIDO JUGABLE
        ========================================================== */
     .match-view {
       display: none;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.85rem;
       position: relative;
       z-index: 1;
     }
 
-    .match-view.active {
-      display: flex;
-    }
+    .match-view.active { display: flex; }
 
     .match-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.6rem;
       padding-right: 3.4rem;
     }
 
-    .back-btn {
-      background: rgba(13, 27, 9, 0.85);
-      color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      padding: 0.45rem 1rem;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
+    .top-actions-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    .back-btn:hover { border-color: var(--accent); }
+    .action-btn {
+      background: rgba(13, 27, 9, 0.88);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      padding: 0.45rem 0.9rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.2s ease, transform 0.12s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .action-btn:hover { border-color: var(--accent); }
+    .action-btn:active { transform: scale(0.96); }
+
+    .action-btn.kickoff-reset {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+    }
+
+    .action-btn.kickoff-reset:hover {
+      background: rgba(250, 204, 21, 0.28);
+      border-color: #facc15;
+    }
 
     .scoreboard {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.75rem;
       background: rgba(10, 20, 7, 0.92);
       border: 1.5px solid rgba(255, 255, 255, 0.2);
-      padding: 0.45rem 1.2rem;
+      padding: 0.4rem 1.05rem;
       border-radius: 12px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
     }
@@ -795,31 +801,31 @@
     .sb-team {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
     }
 
     .sb-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
     }
 
     .sb-score {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 900;
       color: var(--accent);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       font-variant-numeric: tabular-nums;
-      padding: 0 0.4rem;
+      padding: 0 0.35rem;
     }
 
     .sb-timer {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.12);
-      padding: 0.2rem 0.55rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 6px;
       color: #facc15;
       font-variant-numeric: tabular-nums;
@@ -843,13 +849,116 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
       background: #235314;
       display: block;
+      touch-action: none;
+    }
+
+    /* ==========================================================
+       CONTROLES TÁCTILES MÓVIL / IPAD (JOYSTICK + BOTÓN CHUTE)
+       ========================================================== */
+    .touch-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 1rem;
+      background: rgba(10, 20, 7, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      touch-action: none;
+      gap: 1rem;
+    }
+
+    .joystick-zone {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 70%);
+      border: 2.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    /* Cruceta guía sutil dentro del joystick */
+    .joystick-zone::before,
+    .joystick-zone::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    .joystick-zone::before { width: 70%; height: 2px; }
+    .joystick-zone::after { width: 2px; height: 70%; }
+
+    .joystick-knob {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #bef264, #84cc16);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .joystick-knob.grabbed {
+      box-shadow: 0 0 0 6px rgba(163, 230, 53, 0.28), 0 6px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .touch-center-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .touch-hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mobile-kick-btn {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde047, #f59e0b);
+      border: 3.5px solid #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      touch-action: none;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-kick-btn:active,
+    .mobile-kick-btn.pressed {
+      transform: scale(0.91);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+      background: radial-gradient(circle at 35% 30%, #fef08a, #d97706);
     }
 
     /* Modal previo al partido para elegir equipo */
     .team-select-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 18, 6, 0.88);
+      background: rgba(9, 18, 6, 0.9);
       backdrop-filter: blur(8px);
       border-radius: 12px;
       display: flex;
@@ -859,22 +968,20 @@
       padding: 1.5rem;
       text-align: center;
       z-index: 15;
-      gap: 1.2rem;
+      gap: 1.1rem;
     }
 
-    .team-select-overlay.hidden {
-      display: none;
-    }
+    .team-select-overlay.hidden { display: none; }
 
     .overlay-title {
-      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-size: clamp(1.3rem, 2.8vw, 2rem);
       font-weight: 900;
       font-style: italic;
       color: #ffffff;
     }
 
     .overlay-sub {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
       max-width: 520px;
     }
@@ -882,7 +989,7 @@
     .team-cards-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.1rem;
+      gap: 1rem;
       width: 100%;
       max-width: 620px;
     }
@@ -891,12 +998,12 @@
       background: rgba(25, 49, 18, 0.9);
       border: 2px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
-      padding: 1.2rem;
+      padding: 1.1rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -907,29 +1014,20 @@
     }
 
     .pick-crest {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: #0f172a;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
-    .pick-name {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .pick-captain {
-      font-size: 0.8rem;
-      color: #facc15;
-      font-weight: 700;
-    }
+    .pick-name { font-size: 1.1rem; font-weight: 800; color: #ffffff; }
+    .pick-captain { font-size: 0.78rem; color: #facc15; font-weight: 700; }
 
     .controls-bar {
       display: flex;
@@ -938,9 +1036,9 @@
       flex-wrap: wrap;
       gap: 0.75rem;
       background: rgba(10, 20, 7, 0.78);
-      padding: 0.65rem 1.1rem;
+      padding: 0.6rem 1rem;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
@@ -950,9 +1048,9 @@
       border: 1px solid rgba(255, 255, 255, 0.3);
       color: #ffffff;
       font-weight: 800;
-      padding: 0.1rem 0.45rem;
+      padding: 0.1rem 0.42rem;
       border-radius: 5px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       margin: 0 0.1rem;
     }
 
@@ -961,7 +1059,7 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.7);
-      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-size: clamp(2rem, 4.8vw, 3.8rem);
       font-weight: 900;
       font-style: italic;
       color: #facc15;
@@ -979,14 +1077,17 @@
     }
 
     @media (max-width: 880px) {
+      .board-container { padding: 1.15rem; }
       .lineup-view {
         grid-template-columns: 1fr;
         padding-top: 2.2rem;
       }
-
       .pitch { max-width: 360px; }
       .player-node { width: 46px; height: 46px; font-size: 0.85rem; }
       .team-cards-grid { grid-template-columns: 1fr; }
+      .joystick-zone { width: 112px; height: 112px; }
+      .joystick-knob { width: 46px; height: 46px; }
+      .mobile-kick-btn { width: 86px; height: 86px; font-size: 0.88rem; }
     }
   </style>
 </head>
@@ -1043,7 +1144,6 @@
          ======================================================== -->
     <div class="lineup-view" id="lineup-view">
       <section class="left-column">
-        <!-- Selector entre Morfología y Sintaxis -->
         <div class="team-switcher" role="tablist" aria-label="Elegir alineación de equipo">
           <button class="team-tab active" id="tab-morfo" role="tab" aria-selected="true">Morfología FC</button>
           <button class="team-tab" id="tab-sintaxis" role="tab" aria-selected="false">Sintaxis CF</button>
@@ -1099,7 +1199,7 @@
           <div class="penalty-box-bottom"></div>
           <div class="goal-box-bottom"></div>
 
-          <!-- CAPA 1: MORFOLOGÍA FC (4-4-1 + Portero sin nombre ni interacción) -->
+          <!-- CAPA 1: MORFOLOGÍA FC -->
           <div class="team-pitch-layer" id="layer-morfo">
             <button class="player-node" id="pos-Int" data-team="morfo" data-key="Int" title="Interjección">Int</button>
             <button class="player-node verb-node active" id="pos-Vb" data-team="morfo" data-key="Vb" title="Verbo (Capitán)">
@@ -1112,30 +1212,25 @@
             <button class="player-node noun-node" id="pos-Sus" data-team="morfo" data-key="Sus" title="Sustantivo">Sus</button>
             <button class="player-node" id="pos-Pro" data-team="morfo" data-key="Pro" title="Pronombre">Pro</button>
             <button class="player-node" id="pos-Adj" data-team="morfo" data-key="Adj" title="Adjetivo">Adj</button>
-            <!-- Portero cualquiera sin nombre ni clic -->
             <div class="player-node gk-dummy" id="pos-GK-morfo" aria-hidden="true"></div>
           </div>
 
-          <!-- CAPA 2: SINTAXIS CF (1ª ev abierta: CC, Atri, Pvo Sj; 2ª y 3ª ev bloqueadas) -->
+          <!-- CAPA 2: SINTAXIS CF -->
           <div class="team-pitch-layer hidden" id="layer-sintaxis">
-            <!-- 1ª Evaluación (Desbloqueados) -->
             <button class="player-node syn-1ev" id="pos-CC" data-team="sintaxis" data-key="CC" title="Complemento Circunstancial (1ª ev)">CC</button>
             <button class="player-node syn-1ev active" id="pos-Atri" data-team="sintaxis" data-key="Atri" title="Atributo (Capitán · 1ª ev)">
               <span class="armband">C</span>Atri
             </button>
             <button class="player-node syn-1ev" id="pos-PvoSj" data-team="sintaxis" data-key="PvoSj" title="Predicativo de Sujeto (1ª ev)">Pvo<br>Sj</button>
 
-            <!-- 2ª Evaluación (Bloqueados) -->
             <button class="player-node syn-2ev locked" id="pos-CD" disabled title="Bloqueado (2ª evaluación)">CD<span class="lock-pin">🔒</span></button>
             <button class="player-node syn-2ev locked" id="pos-CI" disabled title="Bloqueado (2ª evaluación)">CI<span class="lock-pin">🔒</span></button>
             <button class="player-node syn-2ev locked" id="pos-Reg" disabled title="Bloqueado (2ª evaluación)">Rég<span class="lock-pin">🔒</span></button>
 
-            <!-- 3ª Evaluación (Bloqueados) -->
             <button class="player-node syn-3ev locked" id="pos-Agente" disabled title="Bloqueado (3ª evaluación)">Ag<span class="lock-pin">🔒</span></button>
             <button class="player-node syn-3ev locked" id="pos-PvoCD" disabled title="Bloqueado (3ª evaluación)">Pvo<br>CD<span class="lock-pin">🔒</span></button>
             <button class="player-node syn-3ev locked" id="pos-Impers" disabled title="Bloqueado (3ª evaluación)">Imp<span class="lock-pin">🔒</span></button>
 
-            <!-- Portero genérico -->
             <div class="player-node gk-dummy" id="pos-GK-syn" aria-hidden="true"></div>
           </div>
         </div>
@@ -1147,22 +1242,27 @@
          ======================================================== -->
     <div class="match-view" id="match-view">
       <div class="match-topbar">
-        <button class="back-btn" id="back-to-lineup-btn">← Volver a Alineaciones</button>
+        <button class="action-btn" id="back-to-lineup-btn">← Alineaciones</button>
 
         <div class="scoreboard">
           <div class="sb-team">
             <span class="sb-dot" style="background: #f59e0b;"></span>
-            <span>MORFOLOGÍA FC</span>
+            <span>MORFO</span>
           </div>
           <div class="sb-score" id="score-display">0 - 0</div>
           <div class="sb-team">
-            <span>SINTAXIS CF</span>
+            <span>SINTAXIS</span>
             <span class="sb-dot" style="background: #38bdf8;"></span>
           </div>
           <span class="sb-timer" id="match-timer">00:00</span>
         </div>
 
-        <button class="back-btn" id="change-team-btn">Cambiar equipo</button>
+        <div class="top-actions-cluster">
+          <button class="action-btn kickoff-reset" id="reset-ball-btn" title="Colocar el balón en el centro y sacar de medio campo sin reiniciar marcador">
+            ⚽ Sacar de centro
+          </button>
+          <button class="action-btn" id="change-team-btn">Cambiar equipo</button>
+        </div>
       </div>
 
       <div class="canvas-stage">
@@ -1172,7 +1272,7 @@
         <!-- Selector previo al saque inicial -->
         <div class="team-select-overlay" id="team-select-overlay">
           <h2 class="overlay-title">ELIGE TU EQUIPO PARA EL PARTIDO</h2>
-          <p class="overlay-sub">Controlarás al <strong>Capitán</strong> de tu equipo sobre el césped mientras tus compañeros te acompañan en ataque y defensa.</p>
+          <p class="overlay-sub">Controlarás al <strong>Capitán</strong> de tu equipo con teclado (<span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>) o con el <strong>joystick táctil</strong> en móvil/tablet.</p>
 
           <div class="team-cards-grid">
             <div class="team-pick-card" id="pick-morfo-btn">
@@ -1190,12 +1290,21 @@
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div>
-          Mover Capitán: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span>
-          &nbsp;|&nbsp; Chutar fuerte: <span class="kbd">ESPACIO</span> (o toca el balón en carrera)
+      <!-- Controles táctiles para móvil / iPad (Joystick + Chutar) -->
+      <div class="touch-controls-bar" aria-label="Controles táctiles">
+        <div class="joystick-zone" id="joystick-zone" aria-label="Joystick de movimiento">
+          <div class="joystick-knob" id="joystick-knob"></div>
         </div>
-        <div id="active-control-label">Equipo seleccionado: —</div>
+
+        <div class="touch-center-info">
+          <div id="active-control-label" style="font-weight: 800; color: #ffffff; font-size: 0.88rem;">Equipo seleccionado: —</div>
+          <div class="touch-hint-text">Móvil/iPad: usa el joystick izquierdo y el botón CHUTAR · PC: <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> + <span class="kbd">ESPACIO</span></div>
+        </div>
+
+        <button type="button" class="mobile-kick-btn" id="mobile-kick-btn" aria-label="Chutar balón">
+          <span style="font-size: 1.35rem;">⚽</span>
+          <span>CHUTAR</span>
+        </button>
       </div>
     </div>
   </main>
@@ -1225,7 +1334,6 @@
         if (!sfxEnabled || sfxVol <= 0) return;
         ensureContext();
         const now = ctx.currentTime;
-
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -1261,12 +1369,40 @@
         osc.stop(now + 0.1);
       }
 
+      function playWhistleShort() {
+        if (!sfxEnabled || sfxVol <= 0) return;
+        ensureContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2850, now);
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(38, now);
+        lfoGain.gain.setValueAtTime(60, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16 * sfxVol, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.34);
+        lfo.stop(now + 0.34);
+      }
+
       function playGoalCheer() {
         if (!sfxEnabled || sfxVol <= 0) return;
         ensureContext();
         const now = ctx.currentTime;
-
-        // Silbato + rugido de gol
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -1396,6 +1532,7 @@
         initOnInteraction() { startAmbient(); },
         playPop,
         playKick,
+        playWhistleShort,
         playGoalCheer,
         setSfxEnabled(val) { sfxEnabled = val; },
         setSfxVolume(val) { sfxVol = val / 100; },
@@ -1714,16 +1851,16 @@
       });
     });
 
-    // Inicializar ficha inicial
     renderLineupCard('morfo', 'Vb');
 
     /* ==========================================================
-       4. MOTOR DE PARTIDO JUGABLE (MORFOLOGÍA FC vs SINTAXIS CF)
+       4. MOTOR DE PARTIDO JUGABLE + JOYSTICK TÁCTIL + SAQUE DE CENTRO
        ========================================================== */
     const lineupView = document.getElementById('lineup-view');
     const matchView = document.getElementById('match-view');
     const openMatchBtn = document.getElementById('open-match-btn');
     const backToLineupBtn = document.getElementById('back-to-lineup-btn');
+    const resetBallBtn = document.getElementById('reset-ball-btn');
     const changeTeamBtn = document.getElementById('change-team-btn');
     const teamSelectOverlay = document.getElementById('team-select-overlay');
     const pickMorfoBtn = document.getElementById('pick-morfo-btn');
@@ -1743,7 +1880,11 @@
     const GOAL_TOP = (H - GOAL_H) / 2;
     const GOAL_BOT = (H + GOAL_H) / 2;
 
+    // Entradas de teclado + joystick virtual
     const keysDown = {};
+    const joyVector = { x: 0, y: 0 };
+    let touchKickPressed = false;
+
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       keysDown[k] = true;
@@ -1755,8 +1896,80 @@
       keysDown[e.key.toLowerCase()] = false;
     });
 
+    // Lógica del Joystick Virtual Táctil (Pointer Events para soporte multitouch)
+    const joystickZone = document.getElementById('joystick-zone');
+    const joystickKnob = document.getElementById('joystick-knob');
+    const mobileKickBtn = document.getElementById('mobile-kick-btn');
+    let joyPointerId = null;
+    const JOY_MAX_RADIUS = 38;
+
+    function updateJoystickFromPointer(clientX, clientY) {
+      const rect = joystickZone.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      let dx = clientX - centerX;
+      let dy = clientY - centerY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > JOY_MAX_RADIUS) {
+        dx = (dx / dist) * JOY_MAX_RADIUS;
+        dy = (dy / dist) * JOY_MAX_RADIUS;
+      }
+
+      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVector.x = dx / JOY_MAX_RADIUS;
+      joyVector.y = dy / JOY_MAX_RADIUS;
+    }
+
+    function resetJoystick() {
+      joyPointerId = null;
+      joyVector.x = 0;
+      joyVector.y = 0;
+      joystickKnob.style.transform = 'translate(0px, 0px)';
+      joystickKnob.classList.remove('grabbed');
+    }
+
+    joystickZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      SoundEngine.initOnInteraction();
+      joyPointerId = e.pointerId;
+      joystickZone.setPointerCapture(e.pointerId);
+      joystickKnob.classList.add('grabbed');
+      updateJoystickFromPointer(e.clientX, e.clientY);
+    });
+
+    joystickZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      e.preventDefault();
+      updateJoystickFromPointer(e.clientX, e.clientY);
+    });
+
+    joystickZone.addEventListener('pointerup', (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+
+    joystickZone.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+
+    // Botón táctil CHUTAR (funciona simultáneamente mientras mueves el joystick)
+    mobileKickBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      SoundEngine.initOnInteraction();
+      touchKickPressed = true;
+      mobileKickBtn.classList.add('pressed');
+    });
+
+    const releaseKick = () => {
+      touchKickPressed = false;
+      mobileKickBtn.classList.remove('pressed');
+    };
+    mobileKickBtn.addEventListener('pointerup', releaseKick);
+    mobileKickBtn.addEventListener('pointercancel', releaseKick);
+    mobileKickBtn.addEventListener('pointerleave', releaseKick);
+
     let gameLoopId = null;
-    let userTeam = null; // 'morfo' o 'sintaxis'
+    let userTeam = null;
     let score = { morfo: 0, sintaxis: 0 };
     let matchSeconds = 0;
     let lastTimestamp = 0;
@@ -1783,17 +1996,32 @@
       ];
     }
 
-    function resetPositionsAfterGoal() {
+    // Coloca el balón en el centro y a los jugadores en formación de saque SIN tocar el marcador ni el tiempo
+    function resetBallToCenterKickoff(withWhistle = false) {
       ball.x = W / 2;
       ball.y = H / 2;
       ball.vx = 0;
       ball.vy = 0;
+      goalFreezeTimer = 0;
+      goalBanner.classList.remove('show');
+
       players.forEach(p => {
         p.x = p.homeX;
         p.y = p.homeY;
         p.vx = 0;
         p.vy = 0;
       });
+
+      if (withWhistle) {
+        SoundEngine.playWhistleShort();
+        goalBanner.textContent = 'SAQUE DE CENTRO';
+        goalBanner.classList.add('show');
+        setTimeout(() => {
+          if (goalBanner.textContent === 'SAQUE DE CENTRO') {
+            goalBanner.classList.remove('show');
+          }
+        }, 850);
+      }
     }
 
     function startMatchWithTeam(chosenTeam) {
@@ -1803,14 +2031,14 @@
       goalFreezeTimer = 0;
       scoreDisplay.textContent = '0 - 0';
       activeControlLabel.textContent = chosenTeam === 'morfo'
-        ? 'Controlando: Capitán Verbo (Vb) — Morfología FC'
-        : 'Controlando: Capitán Atributo (Atri) — Sintaxis CF';
+        ? 'Capitán Verbo (Vb) — Morfología FC'
+        : 'Capitán Atributo (Atri) — Sintaxis CF';
 
       createMatchEntities();
-      resetPositionsAfterGoal();
+      resetBallToCenterKickoff(false);
       teamSelectOverlay.classList.add('hidden');
       SoundEngine.initOnInteraction();
-      SoundEngine.playPop();
+      SoundEngine.playWhistleShort();
 
       if (!gameLoopId) {
         lastTimestamp = performance.now();
@@ -1829,8 +2057,9 @@
       SoundEngine.playGoalCheer();
 
       setTimeout(() => {
-        goalBanner.classList.remove('show');
-        resetPositionsAfterGoal();
+        if (goalFreezeTimer > 0) {
+          resetBallToCenterKickoff(false);
+        }
       }, 1500);
     }
 
@@ -1847,19 +2076,23 @@
       const secs = String(Math.floor(matchSeconds % 60)).padStart(2, '0');
       matchTimerEl.textContent = `${mins}:${secs}`;
 
-      // 1. Movimiento del Capitán controlado por el usuario (WASD)
+      // 1. Movimiento del Capitán (combina teclado WASD + joystick táctil)
       const captain = players.find(p => p.team === userTeam && p.isCaptain);
       if (captain) {
-        let ix = 0, iy = 0;
+        let ix = joyVector.x;
+        let iy = joyVector.y;
+
         if (keysDown['w']) iy -= 1;
         if (keysDown['s']) iy += 1;
         if (keysDown['a']) ix -= 1;
         if (keysDown['d']) ix += 1;
-        if (ix !== 0 && iy !== 0) {
-          const inv = 1 / Math.SQRT2;
-          ix *= inv;
-          iy *= inv;
+
+        const mag = Math.hypot(ix, iy);
+        if (mag > 1) {
+          ix /= mag;
+          iy /= mag;
         }
+
         const speed = 295;
         captain.vx = ix * speed;
         captain.vy = iy * speed;
@@ -1867,12 +2100,11 @@
         captain.y += captain.vy * dt;
       }
 
-      // 2. IA para porteros y resto de jugadores
+      // 2. IA para porteros y compañeros/rivales
       players.forEach(p => {
         if (p === captain) return;
 
         if (p.isGK) {
-          // Portero sigue la Y del balón dentro de su portería
           const targetY = Math.max(GOAL_TOP + 18, Math.min(GOAL_BOT - 18, ball.y));
           const dy = targetY - p.y;
           p.vy = Math.max(-185, Math.min(185, dy * 4.5));
@@ -1881,7 +2113,6 @@
           return;
         }
 
-        // Jugadores de campo IA: el más cercano de cada equipo va al balón, los demás mantienen posición táctica
         const teammates = players.filter(t => t.team === p.team && !t.isGK && t !== captain);
         let closestToBall = teammates[0];
         let bestDist = Infinity;
@@ -1900,11 +2131,8 @@
           tx = ball.x;
           ty = ball.y;
         } else {
-          // Acompañar ligeramente la jugada según la posición del balón
-          const shiftX = (ball.x - W / 2) * 0.28;
-          const shiftY = (ball.y - H / 2) * 0.22;
-          tx = p.homeX + shiftX;
-          ty = p.homeY + shiftY;
+          tx = p.homeX + (ball.x - W / 2) * 0.28;
+          ty = p.homeY + (ball.y - H / 2) * 0.22;
         }
 
         const dx = tx - p.x;
@@ -1923,20 +2151,18 @@
         }
       });
 
-      // Mantener jugadores dentro del campo
       players.forEach(p => {
         p.x = Math.max(PAD + p.r, Math.min(W - PAD - p.r, p.x));
         p.y = Math.max(PAD + p.r, Math.min(H - PAD - p.r, p.y));
       });
 
-      // 3. Movimiento y fricción del balón
+      // 3. Balón y fricción
       ball.x += ball.vx * dt;
       ball.y += ball.vy * dt;
       const friction = Math.pow(0.28, dt);
       ball.vx *= friction;
       ball.vy *= friction;
 
-      // Rebote en bandas superior e inferior
       if (ball.y - ball.r < PAD) {
         ball.y = PAD + ball.r;
         ball.vy = Math.abs(ball.vy) * 0.82;
@@ -1945,7 +2171,6 @@
         ball.vy = -Math.abs(ball.vy) * 0.82;
       }
 
-      // Detección de GOL o rebote en línea de fondo
       if (ball.x - ball.r < PAD) {
         if (ball.y > GOAL_TOP && ball.y < GOAL_BOT) {
           triggerGoal('sintaxis');
@@ -1964,7 +2189,9 @@
         }
       }
 
-      // 4. Colisión Jugadores <-> Balón (y chute fuerte con ESPACIO)
+      // 4. Colisión Jugadores <-> Balón + Chute fuerte (Espacio o Botón táctil)
+      const isKickInputActive = Boolean(keysDown[' '] || touchKickPressed);
+
       players.forEach(p => {
         const dx = ball.x - p.x;
         const dy = ball.y - p.y;
@@ -1977,14 +2204,13 @@
           ball.x = p.x + nx * (minDist + 1);
           ball.y = p.y + ny * (minDist + 1);
 
-          const isShooting = (p === captain && keysDown[' ']);
+          const isShooting = (p === captain && isKickInputActive);
           const kickPower = isShooting ? 680 : (p.isGK ? 460 : 360);
 
           ball.vx = nx * kickPower + p.vx * 0.45;
           ball.vy = ny * kickPower + p.vy * 0.45;
           SoundEngine.playKick();
-        } else if (p === captain && keysDown[' '] && dist < minDist + 16 && dist > 0.001) {
-          // Chute si está justo al lado del balón y pulsa Espacio
+        } else if (p === captain && isKickInputActive && dist < minDist + 18 && dist > 0.001) {
           const nx = dx / dist;
           const ny = dy / dist;
           ball.vx = nx * 690;
@@ -1995,19 +2221,16 @@
     }
 
     function drawPitch() {
-      // Césped con franjas verticales
       const stripeW = (W - PAD * 2) / 10;
       for (let i = 0; i < 10; i++) {
         c.fillStyle = i % 2 === 0 ? '#275c17' : '#2e6a1c';
         c.fillRect(PAD + i * stripeW, PAD, stripeW, H - PAD * 2);
       }
 
-      // Líneas blancas del terreno
       c.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       c.lineWidth = 3;
       c.strokeRect(PAD, PAD, W - PAD * 2, H - PAD * 2);
 
-      // Línea central y círculo central
       c.beginPath();
       c.moveTo(W / 2, PAD);
       c.lineTo(W / 2, H - PAD);
@@ -2017,13 +2240,17 @@
       c.arc(W / 2, H / 2, 72, 0, Math.PI * 2);
       c.stroke();
 
-      // Áreas grandes
+      // Punto central
+      c.beginPath();
+      c.arc(W / 2, H / 2, 5, 0, Math.PI * 2);
+      c.fillStyle = '#ffffff';
+      c.fill();
+
       const boxW = 135;
       const boxH = 290;
       c.strokeRect(PAD, (H - boxH) / 2, boxW, boxH);
       c.strokeRect(W - PAD - boxW, (H - boxH) / 2, boxW, boxH);
 
-      // Porterías (redes exteriores)
       c.fillStyle = 'rgba(255, 255, 255, 0.16)';
       c.fillRect(PAD - 24, GOAL_TOP, 24, GOAL_H);
       c.fillRect(W - PAD, GOAL_TOP, 24, GOAL_H);
@@ -2034,15 +2261,12 @@
     }
 
     function drawEntities() {
-      // Jugadores
       players.forEach(p => {
-        // Sombra
         c.beginPath();
         c.ellipse(p.x, p.y + p.r * 0.75, p.r * 0.85, p.r * 0.38, 0, 0, Math.PI * 2);
         c.fillStyle = 'rgba(0, 0, 0, 0.35)';
         c.fill();
 
-        // Aro indicador si es el Capitán controlado por el usuario
         if (p.team === userTeam && p.isCaptain) {
           c.beginPath();
           c.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
@@ -2051,7 +2275,6 @@
           c.stroke();
         }
 
-        // Ficha del jugador
         c.beginPath();
         c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         c.fillStyle = p.color;
@@ -2060,7 +2283,6 @@
         c.strokeStyle = p.isGK ? 'rgba(255,255,255,0.75)' : '#111827';
         c.stroke();
 
-        // Texto (los porteros no tienen nombre)
         if (p.label) {
           c.fillStyle = p.textCol;
           c.font = '800 13px Segoe UI, sans-serif';
@@ -2069,7 +2291,6 @@
           c.fillText(p.label, p.x, p.y + 0.5);
         }
 
-        // Brazalete C en los capitanes
         if (p.isCaptain) {
           c.fillStyle = '#facc15';
           c.fillRect(p.x - p.r - 2, p.y - p.r - 6, 16, 13);
@@ -2079,7 +2300,6 @@
         }
       });
 
-      // Balón de fútbol
       c.beginPath();
       c.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
       c.fillStyle = '#ffffff';
@@ -2088,7 +2308,6 @@
       c.strokeStyle = '#0f172a';
       c.stroke();
 
-      // Pentágono central del balón
       c.beginPath();
       c.arc(ball.x, ball.y, ball.r * 0.42, 0, Math.PI * 2);
       c.fillStyle = '#1e293b';
@@ -2107,7 +2326,7 @@
       gameLoopId = requestAnimationFrame(gameLoop);
     }
 
-    // Navegación entre Pizarra y Partido
+    // Navegación y acciones de partido
     openMatchBtn.addEventListener('click', () => {
       SoundEngine.initOnInteraction();
       SoundEngine.playPop();
@@ -2125,11 +2344,20 @@
       matchView.classList.remove('active');
       lineupView.classList.remove('hidden');
       userTeam = null;
+      resetJoystick();
+    });
+
+    // Botón "Sacar de centro": devuelve balón y jugadores al centro sin reiniciar goles ni tiempo
+    resetBallBtn.addEventListener('click', () => {
+      SoundEngine.initOnInteraction();
+      if (!userTeam) return;
+      resetBallToCenterKickoff(true);
     });
 
     changeTeamBtn.addEventListener('click', () => {
       SoundEngine.playPop();
       userTeam = null;
+      resetJoystick();
       teamSelectOverlay.classList.remove('hidden');
     });
 
