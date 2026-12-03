@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alineaciones: Morfología FC (4-4-1)</title>
+  <title>Morfología FC vs Sintaxis CF — Pizarra y Partido</title>
   <style>
     :root {
       --pitch-dark: #235314;
@@ -13,8 +13,10 @@
       --captain-yellow: #facc15;
       --player-orange: #f59e0b;
       --player-peach: #fed7aa;
+      --syntax-blue: #38bdf8;
+      --syntax-green: #4ade80;
+      --syntax-amber: #fb923c;
       --panel-bg: #12240d;
-      --card-bg: #193112;
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --accent: #a3e635;
@@ -39,20 +41,17 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 1.5rem;
+      padding: 1.2rem;
     }
 
     .board-container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       background: radial-gradient(circle at 30% 40%, #377822 0%, #245415 65%, #1a3f0e 100%);
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.15);
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 2rem;
-      padding: 2.2rem;
+      padding: 2rem;
       position: relative;
       overflow: hidden;
     }
@@ -79,14 +78,14 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: rgba(13, 27, 9, 0.85);
+      background: rgba(13, 27, 9, 0.88);
       border: 1.5px solid rgba(255, 255, 255, 0.25);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 30;
+      z-index: 40;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
       transition: transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
@@ -125,7 +124,7 @@
       border: 1.5px solid rgba(163, 230, 53, 0.4);
       border-radius: 14px;
       padding: 1.15rem;
-      z-index: 29;
+      z-index: 39;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
       display: none;
       flex-direction: column;
@@ -138,14 +137,8 @@
     }
 
     @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(-8px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .popover-title {
@@ -176,7 +169,6 @@
       color: #f1f5f9;
     }
 
-    /* Interruptor Toggle */
     .switch {
       position: relative;
       display: inline-block;
@@ -184,11 +176,7 @@
       height: 24px;
     }
 
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
+    .switch input { opacity: 0; width: 0; height: 0; }
 
     .slider-toggle {
       position: absolute;
@@ -211,16 +199,9 @@
       border-radius: 50%;
     }
 
-    input:checked + .slider-toggle {
-      background-color: var(--accent);
-    }
+    input:checked + .slider-toggle { background-color: var(--accent); }
+    input:checked + .slider-toggle::before { transform: translateX(20px); background-color: #0f172a; }
 
-    input:checked + .slider-toggle::before {
-      transform: translateX(20px);
-      background-color: #0f172a;
-    }
-
-    /* Barra de volumen */
     .volume-row {
       display: flex;
       align-items: center;
@@ -246,16 +227,6 @@
       border-radius: 50%;
       background: var(--accent);
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-    }
-
-    .volume-slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-      border: none;
     }
 
     .volume-value {
@@ -275,42 +246,81 @@
       padding: 0.4rem 0.75rem;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
 
-    .test-pop-btn:hover {
-      background: rgba(163, 230, 53, 0.25);
+    .test-pop-btn:hover { background: rgba(163, 230, 53, 0.25); }
+
+    /* ==========================================================
+       VISTA 1: PIZARRA DE ALINEACIONES
+       ========================================================== */
+    .lineup-view {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Columna izquierda: Cabecera y Panel Táctico */
+    .lineup-view.hidden {
+      display: none;
+    }
+
     .left-column {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      z-index: 1;
-      gap: 1.5rem;
+      gap: 1.25rem;
+    }
+
+    /* Selector de equipo en pantalla de alineaciones */
+    .team-switcher {
+      display: inline-flex;
+      background: rgba(10, 22, 7, 0.85);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      gap: 0.3rem;
+      align-self: flex-start;
+    }
+
+    .team-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.5rem 1rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .team-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(163, 230, 53, 0.35);
     }
 
     .header-block {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.6rem;
+      gap: 0.5rem;
     }
 
     .tag-pill {
       background-color: var(--badge-olive);
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       letter-spacing: 0.08em;
-      padding: 0.35rem 1.4rem;
+      padding: 0.3rem 1.3rem;
       text-transform: uppercase;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     .main-title {
-      font-size: clamp(2rem, 3.5vw, 2.85rem);
+      font-size: clamp(1.85rem, 3.3vw, 2.75rem);
       font-weight: 900;
       font-style: italic;
       letter-spacing: -0.02em;
@@ -319,14 +329,43 @@
       line-height: 1.05;
     }
 
+    .title-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
     .formation-pill {
       background-color: var(--badge-olive);
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.9rem;
-      padding: 0.3rem 2.2rem;
+      font-size: 0.88rem;
+      padding: 0.35rem 1.6rem;
       letter-spacing: 0.12em;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .play-cta-btn {
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: none;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 1.35rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .play-cta-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.55);
     }
 
     /* Tarjeta de información del jugador */
@@ -335,13 +374,12 @@
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 14px;
-      padding: 1.6rem;
+      padding: 1.45rem;
       flex-grow: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-      transition: transform 0.2s ease;
     }
 
     .card-header {
@@ -349,8 +387,8 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      padding-bottom: 1rem;
-      margin-bottom: 1rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
       gap: 0.75rem;
     }
 
@@ -367,7 +405,7 @@
       background: #ffffff;
       color: #1e293b;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -375,18 +413,12 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     }
 
-    .mini-jersey.is-verb {
-      background: var(--player-orange);
-      color: #111827;
-    }
-
-    .mini-jersey.is-noun {
-      background: var(--player-peach);
-      color: #111827;
-    }
+    .mini-jersey.is-verb { background: var(--player-orange); color: #111827; }
+    .mini-jersey.is-noun { background: var(--player-peach); color: #111827; }
+    .mini-jersey.is-syntax { background: var(--syntax-blue); color: #0f172a; }
 
     .category-name {
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: #ffffff;
     }
@@ -394,7 +426,7 @@
     .captain-badge {
       background: var(--captain-yellow);
       color: #111827;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       padding: 0.25rem 0.6rem;
       border-radius: 6px;
@@ -406,37 +438,22 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1rem;
     }
 
     .trait-badge {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 0.3rem 0.7rem;
+      padding: 0.28rem 0.68rem;
       border-radius: 999px;
-      letter-spacing: 0.02em;
     }
 
-    .trait-variable {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .trait-invariable {
-      background: rgba(244, 114, 182, 0.18);
-      color: #f9a8d4;
-      border: 1px solid rgba(244, 114, 182, 0.35);
-    }
-
-    .trait-meaning {
-      background: rgba(163, 230, 53, 0.16);
-      color: #bef264;
-      border: 1px solid rgba(163, 230, 53, 0.35);
-    }
+    .trait-variable { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .trait-invariable { background: rgba(244, 114, 182, 0.18); color: #f9a8d4; border: 1px solid rgba(244, 114, 182, 0.35); }
+    .trait-meaning { background: rgba(163, 230, 53, 0.16); color: #bef264; border: 1px solid rgba(163, 230, 53, 0.35); }
 
     .section-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
@@ -448,13 +465,13 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
-      margin-bottom: 1.25rem;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
     }
 
     .characteristics-list li {
-      font-size: 0.94rem;
-      line-height: 1.45;
+      font-size: 0.92rem;
+      line-height: 1.42;
       color: var(--text-muted);
       padding-left: 1.1rem;
       position: relative;
@@ -468,49 +485,43 @@
       font-weight: bold;
     }
 
-    .characteristics-list strong {
-      color: #ffffff;
-    }
+    .characteristics-list strong { color: #ffffff; }
 
     .example-box {
       background: rgba(255, 255, 255, 0.06);
       border-left: 4px solid var(--accent);
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 1rem;
       border-radius: 0 8px 8px 0;
     }
 
     .example-sentence {
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: #ffffff;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
     }
 
     .example-sentence mark {
       background: var(--accent);
       color: #0f172a;
       font-weight: 800;
-      padding: 0.08rem 0.38rem;
+      padding: 0.06rem 0.35rem;
       border-radius: 4px;
     }
 
-    .example-note {
-      font-size: 0.82rem;
-      color: #cbd5e1;
-    }
+    .example-note { font-size: 0.8rem; color: #cbd5e1; }
 
     .helper-hint {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: rgba(255, 255, 255, 0.75);
       text-align: center;
-      margin-top: 0.75rem;
+      margin-top: 0.65rem;
     }
 
-    /* Columna derecha: Campo de Fútbol */
+    /* Campo Táctico de Alineaciones */
     .pitch-wrapper {
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 1;
     }
 
     .pitch {
@@ -610,17 +621,26 @@
       transform: translateX(-50%);
     }
 
+    .team-pitch-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .team-pitch-layer.hidden {
+      display: none;
+    }
+
     /* Botones de jugadores */
     .player-node {
       position: absolute;
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       background: #ffffff;
       color: #1f2937;
       border: 3px solid transparent;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -631,15 +651,13 @@
       z-index: 5;
       -webkit-tap-highlight-color: transparent;
       outline: none;
+      text-align: center;
+      line-height: 1.05;
     }
 
-    .player-node:hover {
+    .player-node:hover:not(.locked):not(.gk-dummy) {
       transform: translate(-50%, -50%) scale(1.13);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-    }
-
-    .player-node:active {
-      transform: translate(-50%, -50%) scale(0.95);
     }
 
     .player-node.active {
@@ -648,14 +666,43 @@
       box-shadow: 0 0 0 5px rgba(163, 230, 53, 0.35), 0 8px 20px rgba(0, 0, 0, 0.6);
     }
 
-    .player-node.verb-node {
-      background: var(--player-orange);
-      color: #1f2937;
+    .player-node.verb-node { background: var(--player-orange); color: #1f2937; }
+    .player-node.noun-node { background: var(--player-peach); color: #1f2937; }
+
+    /* Portero genérico sin nombre ni interacción */
+    .player-node.gk-dummy {
+      background: #1e293b;
+      border: 2.5px solid rgba(255, 255, 255, 0.65);
+      cursor: default;
+      width: 48px;
+      height: 48px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
-    .player-node.noun-node {
-      background: var(--player-peach);
-      color: #1f2937;
+    /* Jugadores de Sintaxis (1ª, 2ª, 3ª ev) */
+    .player-node.syn-1ev { background: #fed7aa; color: #1f2937; }
+    .player-node.syn-2ev { background: #86efac; color: #1f2937; }
+    .player-node.syn-3ev { background: #fb923c; color: #1f2937; }
+
+    /* Bloqueados (2ª y 3ª evaluación de Sintaxis) */
+    .player-node.locked {
+      opacity: 0.48;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+    }
+
+    .lock-pin {
+      position: absolute;
+      bottom: -8px;
+      right: -6px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.65rem;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      pointer-events: none;
     }
 
     .armband {
@@ -672,33 +719,274 @@
       pointer-events: none;
     }
 
-    /* Posiciones tácticas exactas (4-4-1) */
-    #pos-Int { top: 41%; left: 52%; }
-    #pos-Vb  { top: 48%; left: 10%; }
-    #pos-Adv { top: 48%; left: 91%; }
-    #pos-Pre { top: 55%; left: 34%; }
-    #pos-Con { top: 55%; left: 66%; }
-    #pos-Det { top: 75%; left: 16%; }
-    #pos-Sus { top: 76%; left: 39%; }
-    #pos-Pro { top: 76%; left: 62%; }
-    #pos-Adj { top: 75%; left: 86%; }
+    /* Posiciones Morfología FC (4-4-1 + Portero genérico) */
+    #pos-Int { top: 39%; left: 52%; }
+    #pos-Vb  { top: 47%; left: 10%; }
+    #pos-Adv { top: 47%; left: 91%; }
+    #pos-Pre { top: 54%; left: 34%; }
+    #pos-Con { top: 54%; left: 66%; }
+    #pos-Det { top: 72%; left: 16%; }
+    #pos-Sus { top: 73%; left: 39%; }
+    #pos-Pro { top: 73%; left: 62%; }
+    #pos-Adj { top: 72%; left: 86%; }
+    #pos-GK-morfo { top: 93%; left: 50%; }
+
+    /* Posiciones Sintaxis CF (3 líneas de evaluación: 1ª, 2ª, 3ª ev + Portero) */
+    #pos-CC     { top: 42%; left: 22%; }
+    #pos-Atri   { top: 39%; left: 50%; }
+    #pos-PvoSj  { top: 42%; left: 78%; }
+    #pos-CD     { top: 58%; left: 22%; }
+    #pos-CI     { top: 58%; left: 50%; }
+    #pos-Reg    { top: 58%; left: 78%; }
+    #pos-Agente { top: 75%; left: 22%; }
+    #pos-PvoCD  { top: 75%; left: 50%; }
+    #pos-Impers { top: 75%; left: 78%; }
+    #pos-GK-syn { top: 93%; left: 50%; }
+
+    /* ==========================================================
+       VISTA 2: MODO PARTIDO JUGABLE (Morfología FC vs Sintaxis CF)
+       ========================================================== */
+    .match-view {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .match-view.active {
+      display: flex;
+    }
+
+    .match-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-right: 3.4rem;
+    }
+
+    .back-btn {
+      background: rgba(13, 27, 9, 0.85);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      padding: 0.45rem 1rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .back-btn:hover { border-color: var(--accent); }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: rgba(10, 20, 7, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      padding: 0.45rem 1.2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .sb-team {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .sb-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .sb-score {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      padding: 0 0.4rem;
+    }
+
+    .sb-timer {
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      color: #facc15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #match-canvas {
+      width: 100%;
+      max-width: 960px;
+      height: auto;
+      aspect-ratio: 16 / 9.5;
+      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      background: #235314;
+      display: block;
+    }
+
+    /* Modal previo al partido para elegir equipo */
+    .team-select-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 18, 6, 0.88);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 15;
+      gap: 1.2rem;
+    }
+
+    .team-select-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    .overlay-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 520px;
+    }
+
+    .team-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .team-pick-card {
+      background: rgba(25, 49, 18, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-pick-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(163, 230, 53, 0.28);
+    }
+
+    .pick-crest {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .pick-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pick-captain {
+      font-size: 0.8rem;
+      color: #facc15;
+      font-weight: 700;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: rgba(10, 20, 7, 0.78);
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      margin: 0 0.1rem;
+    }
+
+    .goal-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900;
+      font-style: italic;
+      color: #facc15;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 30px rgba(250, 204, 21, 0.7);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 12;
+      text-align: center;
+    }
+
+    .goal-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
 
     @media (max-width: 880px) {
-      .board-container {
+      .lineup-view {
         grid-template-columns: 1fr;
-        padding: 1.5rem;
-        padding-top: 3.6rem;
+        padding-top: 2.2rem;
       }
 
-      .pitch {
-        max-width: 360px;
-      }
-
-      .player-node {
-        width: 48px;
-        height: 48px;
-        font-size: 0.95rem;
-      }
+      .pitch { max-width: 360px; }
+      .player-node { width: 46px; height: 46px; font-size: 0.85rem; }
+      .team-cards-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -720,10 +1008,9 @@
         <span style="font-size: 0.72rem; opacity: 0.8;">Estadio & SFX</span>
       </div>
 
-      <!-- Control Efectos (Pop) -->
       <div class="audio-control-group">
         <div class="control-row">
-          <span>Efectos (¡Pop!)</span>
+          <span>Efectos (¡Pop! / Gol)</span>
           <label class="switch">
             <input type="checkbox" id="sfx-toggle" checked>
             <span class="slider-toggle"></span>
@@ -736,7 +1023,6 @@
         <button type="button" class="test-pop-btn" id="test-pop-btn">Probar sonido «¡Pop!»</button>
       </div>
 
-      <!-- Control Ambiente de Partido -->
       <div class="audio-control-group">
         <div class="control-row">
           <span>Ambiente de partido</span>
@@ -752,81 +1038,171 @@
       </div>
     </div>
 
-    <!-- Columna izquierda: Título y Ficha Táctica -->
-    <section class="left-column">
-      <header class="header-block">
-        <span class="tag-pill">Alineaciones</span>
-        <h1 class="main-title">MORFOLOGÍA FC</h1>
-        <span class="formation-pill">4-4-1</span>
-      </header>
+    <!-- ========================================================
+         VISTA 1: ALINEACIONES (MORFOLOGÍA FC Y SINTAXIS CF)
+         ======================================================== -->
+    <div class="lineup-view" id="lineup-view">
+      <section class="left-column">
+        <!-- Selector entre Morfología y Sintaxis -->
+        <div class="team-switcher" role="tablist" aria-label="Elegir alineación de equipo">
+          <button class="team-tab active" id="tab-morfo" role="tab" aria-selected="true">Morfología FC</button>
+          <button class="team-tab" id="tab-sintaxis" role="tab" aria-selected="false">Sintaxis CF</button>
+        </div>
 
-      <article class="info-card" id="info-card" aria-live="polite">
-        <div>
-          <div class="card-header">
-            <div class="player-title-group">
-              <div class="mini-jersey is-verb" id="card-jersey">Vb</div>
-              <h2 class="category-name" id="card-name">Verbo</h2>
+        <header class="header-block">
+          <span class="tag-pill">Alineaciones</span>
+          <h1 class="main-title" id="team-main-title">MORFOLOGÍA FC</h1>
+          <div class="title-actions-row">
+            <span class="formation-pill" id="team-formation">4-4-1</span>
+            <button class="play-cta-btn" id="open-match-btn">⚽ JUGAR PARTIDO</button>
+          </div>
+        </header>
+
+        <article class="info-card" id="info-card" aria-live="polite">
+          <div>
+            <div class="card-header">
+              <div class="player-title-group">
+                <div class="mini-jersey is-verb" id="card-jersey">Vb</div>
+                <h2 class="category-name" id="card-name">Verbo</h2>
+              </div>
+              <span class="captain-badge" id="card-captain">Capitán del equipo</span>
             </div>
-            <span class="captain-badge" id="card-captain">Capitán del equipo</span>
+
+            <div class="badges-row" id="card-badges"></div>
+
+            <p class="section-label">Características principales</p>
+            <ul class="characteristics-list" id="card-traits"></ul>
           </div>
 
-          <div class="badges-row" id="card-badges">
-            <span class="trait-badge trait-variable">Palabra Variable</span>
-            <span class="trait-badge trait-meaning">Significado Léxico</span>
+          <div>
+            <p class="section-label">Ejemplo en juego</p>
+            <div class="example-box">
+              <p class="example-sentence" id="card-example"></p>
+              <p class="example-note" id="card-note"></p>
+            </div>
+            <p class="helper-hint" id="helper-hint">Haz clic en cualquier jugador del campo para ver su ficha</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Pizarra de campo -->
+      <section class="pitch-wrapper">
+        <div class="pitch" role="region" aria-label="Campo táctico">
+          <div class="penalty-box-top"></div>
+          <div class="goal-box-top"></div>
+          <div class="penalty-arc-top"></div>
+
+          <div class="halfway-line"></div>
+          <div class="center-circle"></div>
+
+          <div class="penalty-arc-bottom"></div>
+          <div class="penalty-box-bottom"></div>
+          <div class="goal-box-bottom"></div>
+
+          <!-- CAPA 1: MORFOLOGÍA FC (4-4-1 + Portero sin nombre ni interacción) -->
+          <div class="team-pitch-layer" id="layer-morfo">
+            <button class="player-node" id="pos-Int" data-team="morfo" data-key="Int" title="Interjección">Int</button>
+            <button class="player-node verb-node active" id="pos-Vb" data-team="morfo" data-key="Vb" title="Verbo (Capitán)">
+              <span class="armband">C</span>Vb
+            </button>
+            <button class="player-node" id="pos-Adv" data-team="morfo" data-key="Adv" title="Adverbio">Adv</button>
+            <button class="player-node" id="pos-Pre" data-team="morfo" data-key="Pre" title="Preposición">Pre</button>
+            <button class="player-node" id="pos-Con" data-team="morfo" data-key="Con" title="Conjunción">Con</button>
+            <button class="player-node" id="pos-Det" data-team="morfo" data-key="Det" title="Determinante">Det</button>
+            <button class="player-node noun-node" id="pos-Sus" data-team="morfo" data-key="Sus" title="Sustantivo">Sus</button>
+            <button class="player-node" id="pos-Pro" data-team="morfo" data-key="Pro" title="Pronombre">Pro</button>
+            <button class="player-node" id="pos-Adj" data-team="morfo" data-key="Adj" title="Adjetivo">Adj</button>
+            <!-- Portero cualquiera sin nombre ni clic -->
+            <div class="player-node gk-dummy" id="pos-GK-morfo" aria-hidden="true"></div>
           </div>
 
-          <p class="section-label">Características morfológicas</p>
-          <ul class="characteristics-list" id="card-traits">
-            <li>Expresa <strong>acciones, estados o procesos</strong> situados en el tiempo.</li>
-            <li>Varía en <strong>persona, número, tiempo, modo y conjugación</strong> mediante desinencias flexivas.</li>
-            <li>Es el <strong>núcleo del predicado (NV)</strong>; sin él no hay oración.</li>
-          </ul>
+          <!-- CAPA 2: SINTAXIS CF (1ª ev abierta: CC, Atri, Pvo Sj; 2ª y 3ª ev bloqueadas) -->
+          <div class="team-pitch-layer hidden" id="layer-sintaxis">
+            <!-- 1ª Evaluación (Desbloqueados) -->
+            <button class="player-node syn-1ev" id="pos-CC" data-team="sintaxis" data-key="CC" title="Complemento Circunstancial (1ª ev)">CC</button>
+            <button class="player-node syn-1ev active" id="pos-Atri" data-team="sintaxis" data-key="Atri" title="Atributo (Capitán · 1ª ev)">
+              <span class="armband">C</span>Atri
+            </button>
+            <button class="player-node syn-1ev" id="pos-PvoSj" data-team="sintaxis" data-key="PvoSj" title="Predicativo de Sujeto (1ª ev)">Pvo<br>Sj</button>
+
+            <!-- 2ª Evaluación (Bloqueados) -->
+            <button class="player-node syn-2ev locked" id="pos-CD" disabled title="Bloqueado (2ª evaluación)">CD<span class="lock-pin">🔒</span></button>
+            <button class="player-node syn-2ev locked" id="pos-CI" disabled title="Bloqueado (2ª evaluación)">CI<span class="lock-pin">🔒</span></button>
+            <button class="player-node syn-2ev locked" id="pos-Reg" disabled title="Bloqueado (2ª evaluación)">Rég<span class="lock-pin">🔒</span></button>
+
+            <!-- 3ª Evaluación (Bloqueados) -->
+            <button class="player-node syn-3ev locked" id="pos-Agente" disabled title="Bloqueado (3ª evaluación)">Ag<span class="lock-pin">🔒</span></button>
+            <button class="player-node syn-3ev locked" id="pos-PvoCD" disabled title="Bloqueado (3ª evaluación)">Pvo<br>CD<span class="lock-pin">🔒</span></button>
+            <button class="player-node syn-3ev locked" id="pos-Impers" disabled title="Bloqueado (3ª evaluación)">Imp<span class="lock-pin">🔒</span></button>
+
+            <!-- Portero genérico -->
+            <div class="player-node gk-dummy" id="pos-GK-syn" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================
+         VISTA 2: PARTIDO JUGABLE (MORFOLOGÍA FC vs SINTAXIS CF)
+         ======================================================== -->
+    <div class="match-view" id="match-view">
+      <div class="match-topbar">
+        <button class="back-btn" id="back-to-lineup-btn">← Volver a Alineaciones</button>
+
+        <div class="scoreboard">
+          <div class="sb-team">
+            <span class="sb-dot" style="background: #f59e0b;"></span>
+            <span>MORFOLOGÍA FC</span>
+          </div>
+          <div class="sb-score" id="score-display">0 - 0</div>
+          <div class="sb-team">
+            <span>SINTAXIS CF</span>
+            <span class="sb-dot" style="background: #38bdf8;"></span>
+          </div>
+          <span class="sb-timer" id="match-timer">00:00</span>
         </div>
 
-        <div>
-          <p class="section-label">Ejemplo en juego</p>
-          <div class="example-box">
-            <p class="example-sentence" id="card-example">El delantero <mark>marcó</mark> un golazo por la escuadra.</p>
-            <p class="example-note" id="card-note">«Marcó»: 3.ª pers. singular, pretérito perfecto simple, modo indicativo (1.ª conjugación).</p>
-          </div>
-          <p class="helper-hint">Haz clic en cualquier jugador del campo para ver su ficha</p>
-        </div>
-      </article>
-    </section>
-
-    <!-- Columna derecha: Pizarra / Campo -->
-    <section class="pitch-wrapper">
-      <div class="pitch" role="region" aria-label="Campo táctico de Morfología FC">
-        <div class="penalty-box-top"></div>
-        <div class="goal-box-top"></div>
-        <div class="penalty-arc-top"></div>
-
-        <div class="halfway-line"></div>
-        <div class="center-circle"></div>
-
-        <div class="penalty-arc-bottom"></div>
-        <div class="penalty-box-bottom"></div>
-        <div class="goal-box-bottom"></div>
-
-        <!-- 9 Jugadores de Morfología -->
-        <button class="player-node" id="pos-Int" data-key="Int" title="Interjección">Int</button>
-        <button class="player-node verb-node active" id="pos-Vb" data-key="Vb" title="Verbo (Capitán)">
-          <span class="armband">C</span>Vb
-        </button>
-        <button class="player-node" id="pos-Adv" data-key="Adv" title="Adverbio">Adv</button>
-        <button class="player-node" id="pos-Pre" data-key="Pre" title="Preposición">Pre</button>
-        <button class="player-node" id="pos-Con" data-key="Con" title="Conjunción">Con</button>
-        <button class="player-node" id="pos-Det" data-key="Det" title="Determinante">Det</button>
-        <button class="player-node noun-node" id="pos-Sus" data-key="Sus" title="Sustantivo">Sus</button>
-        <button class="player-node" id="pos-Pro" data-key="Pro" title="Pronombre">Pro</button>
-        <button class="player-node" id="pos-Adj" data-key="Adj" title="Adjetivo">Adj</button>
+        <button class="back-btn" id="change-team-btn">Cambiar equipo</button>
       </div>
-    </section>
+
+      <div class="canvas-stage">
+        <canvas id="match-canvas" width="960" height="570"></canvas>
+        <div class="goal-banner" id="goal-banner">¡GOOOOL!</div>
+
+        <!-- Selector previo al saque inicial -->
+        <div class="team-select-overlay" id="team-select-overlay">
+          <h2 class="overlay-title">ELIGE TU EQUIPO PARA EL PARTIDO</h2>
+          <p class="overlay-sub">Controlarás al <strong>Capitán</strong> de tu equipo sobre el césped mientras tus compañeros te acompañan en ataque y defensa.</p>
+
+          <div class="team-cards-grid">
+            <div class="team-pick-card" id="pick-morfo-btn">
+              <div class="pick-crest" style="background: #f59e0b;">Vb (C)</div>
+              <div class="pick-name">Morfología FC</div>
+              <div class="pick-captain">Capitán: Verbo (Vb) · Portería Izquierda</div>
+            </div>
+
+            <div class="team-pick-card" id="pick-sintaxis-btn">
+              <div class="pick-crest" style="background: #38bdf8;">Atri (C)</div>
+              <div class="pick-name">Sintaxis CF</div>
+              <div class="pick-captain">Capitán: Atributo (Atri) · Portería Derecha</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div>
+          Mover Capitán: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span>
+          &nbsp;|&nbsp; Chutar fuerte: <span class="kbd">ESPACIO</span> (o toca el balón en carrera)
+        </div>
+        <div id="active-control-label">Equipo seleccionado: —</div>
+      </div>
+    </div>
   </main>
 
   <script>
     /* ==========================================================
-       MOTOR DE AUDIO SINTÉTICO (Web Audio API - Sin archivos externos)
+       1. MOTOR DE AUDIO SINTÉTICO (Web Audio API)
        ========================================================== */
     const SoundEngine = (() => {
       let ctx = null;
@@ -836,25 +1212,20 @@
       let ambientEnabled = true;
       let sfxVol = 0.80;
       let ambientVol = 0.45;
-      let cheerTimer = null;
 
       function ensureContext() {
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           ctx = new AudioCtx();
         }
-        if (ctx.state === 'suspended') {
-          ctx.resume();
-        }
+        if (ctx.state === 'suspended') ctx.resume();
       }
 
-      // Sonido "¡Pop!" burbujeante al pulsar un jugador
       function playPop() {
         if (!sfxEnabled || sfxVol <= 0) return;
         ensureContext();
         const now = ctx.currentTime;
 
-        // Oscilador principal de "Pop" (subida rápida de tono como burbuja)
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -871,35 +1242,54 @@
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.13);
-
-        // Pequeño chasquido agudo inicial para darle cuerpo al "¡Pop!"
-        const clickOsc = ctx.createOscillator();
-        const clickGain = ctx.createGain();
-        clickOsc.type = 'triangle';
-        clickOsc.frequency.setValueAtTime(1150, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(420, now + 0.03);
-
-        clickGain.gain.setValueAtTime(0.18 * sfxVol, now);
-        clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-
-        clickOsc.connect(clickGain);
-        clickGain.connect(ctx.destination);
-        clickOsc.start(now);
-        clickOsc.stop(now + 0.04);
       }
 
-      // Silbato lejano ocasional del árbitro dentro del ambiente
+      function playKick() {
+        if (!sfxEnabled || sfxVol <= 0) return;
+        ensureContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+        gain.gain.setValueAtTime(0.35 * sfxVol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playGoalCheer() {
+        if (!sfxEnabled || sfxVol <= 0) return;
+        ensureContext();
+        const now = ctx.currentTime;
+
+        // Silbato + rugido de gol
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2750, now);
+        osc.frequency.linearRampToValueAtTime(2950, now + 0.55);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14 * sfxVol, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.66);
+      }
+
       function triggerDistantWhistle() {
         if (!ctx || !ambientEnabled || ambientVol <= 0) return;
         const now = ctx.currentTime;
-
         const osc = ctx.createOscillator();
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
 
-        // Trino característico de silbato de árbitro (pea whistle)
         osc.type = 'sine';
         osc.frequency.setValueAtTime(2820, now);
         osc.frequency.linearRampToValueAtTime(2760, now + 0.42);
@@ -915,12 +1305,10 @@
         const vol = 0.045 * ambientVol;
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.04);
-        gain.gain.setValueAtTime(vol * 0.9, now + 0.32);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
 
         lfo.connect(lfoGain);
         lfoGain.connect(osc.frequency);
-
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(ctx.destination);
@@ -931,7 +1319,6 @@
         lfo.stop(now + 0.48);
       }
 
-      // Ambiente continuo de estadio de fútbol (grada + oleadas + silbatos)
       function startAmbient() {
         ensureContext();
         if (ambientStarted) {
@@ -940,7 +1327,6 @@
         }
         ambientStarted = true;
 
-        // Buffer de ruido rosa de 5 segundos en bucle para el murmullo de grada
         const bufferSize = ctx.sampleRate * 5;
         const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
@@ -962,19 +1348,17 @@
         crowdSource.buffer = noiseBuffer;
         crowdSource.loop = true;
 
-        // Filtro paso banda cálido para simular estadio abierto
         const crowdFilter = ctx.createBiquadFilter();
         crowdFilter.type = 'bandpass';
         crowdFilter.frequency.setValueAtTime(420, ctx.currentTime);
         crowdFilter.Q.setValueAtTime(0.65, ctx.currentTime);
 
-        // Modulación lenta (oleadas de cánticos y murmullo de público)
         const swellLfo = ctx.createOscillator();
         const swellGain = ctx.createGain();
         const swellBase = ctx.createGain();
 
         swellLfo.type = 'sine';
-        swellLfo.frequency.setValueAtTime(0.14, ctx.currentTime); // Una oleada cada ~7s
+        swellLfo.frequency.setValueAtTime(0.14, ctx.currentTime);
         swellGain.gain.setValueAtTime(0.22, ctx.currentTime);
         swellBase.gain.setValueAtTime(0.78, ctx.currentTime);
 
@@ -992,13 +1376,11 @@
         crowdSource.start();
         swellLfo.start();
 
-        // Programar silbatos lejanos aleatorios cada 14-24 segundos
         const scheduleWhistle = () => {
-          const nextDelay = 14000 + Math.random() * 10000;
-          cheerTimer = setTimeout(() => {
+          setTimeout(() => {
             triggerDistantWhistle();
             scheduleWhistle();
-          }, nextDelay);
+          }, 15000 + Math.random() * 10000);
         };
         setTimeout(triggerDistantWhistle, 3500);
         scheduleWhistle();
@@ -1011,180 +1393,253 @@
       }
 
       return {
-        initOnInteraction() {
-          startAmbient();
-        },
+        initOnInteraction() { startAmbient(); },
         playPop,
-        setSfxEnabled(val) {
-          sfxEnabled = val;
-        },
-        setSfxVolume(val) {
-          sfxVol = val / 100;
-        },
+        playKick,
+        playGoalCheer,
+        setSfxEnabled(val) { sfxEnabled = val; },
+        setSfxVolume(val) { sfxVol = val / 100; },
         setAmbientEnabled(val) {
           ambientEnabled = val;
-          if (val && !ambientStarted) {
-            startAmbient();
-          } else {
-            updateAmbientVolume();
-          }
+          if (val && !ambientStarted) startAmbient();
+          else updateAmbientVolume();
         },
         setAmbientVolume(val) {
           ambientVol = val / 100;
-          if (!ambientStarted && ambientEnabled) {
-            startAmbient();
-          } else {
-            updateAmbientVolume();
-          }
+          if (!ambientStarted && ambientEnabled) startAmbient();
+          else updateAmbientVolume();
         }
       };
     })();
 
     /* ==========================================================
-       DATOS MORFOLÓGICOS DE LOS 9 JUGADORES
+       2. DATOS DE ALINEACIONES (MORFOLOGÍA FC Y SINTAXIS CF)
        ========================================================== */
-    const morphologyData = {
-      Vb: {
-        code: "Vb",
-        name: "Verbo",
-        captain: true,
-        styleClass: "is-verb",
-        variable: true,
-        meaning: "Significado Léxico",
-        traits: [
-          "Expresa <strong>acciones, estados o procesos</strong> situados en el tiempo.",
-          "Cambia su forma según <strong>persona, número, tiempo, modo y conjugación</strong>.",
-          "Funciona siempre como <strong>núcleo del predicado (NV)</strong>."
-        ],
-        exampleHTML: "El delantero <mark>marcó</mark> un golazo por la escuadra.",
-        note: "«Marcó»: 3.ª pers. singular, pretérito perfecto simple, modo indicativo (1.ª conjugación)."
+    const teamRosters = {
+      morfo: {
+        Vb: {
+          code: "Vb",
+          name: "Verbo",
+          captain: true,
+          styleClass: "is-verb",
+          badges: [
+            { text: "Palabra Variable", cls: "trait-variable" },
+            { text: "Significado Léxico", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Expresa <strong>acciones, estados o procesos</strong> situados en el tiempo.",
+            "Cambia su forma según <strong>persona, número, tiempo, modo y conjugación</strong>.",
+            "Funciona siempre como <strong>núcleo del predicado (NV)</strong>."
+          ],
+          exampleHTML: "El delantero <mark>marcó</mark> un golazo por la escuadra.",
+          note: "«Marcó»: 3.ª pers. singular, pretérito perfecto simple, modo indicativo."
+        },
+        Sus: {
+          code: "Sus",
+          name: "Sustantivo (Nombre)",
+          captain: false,
+          styleClass: "is-noun",
+          badges: [
+            { text: "Palabra Variable", cls: "trait-variable" },
+            { text: "Significado Léxico", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Designa <strong>personas, animales, objetos, ideas o sentimientos</strong>.",
+            "Admite morfemas flexivos de <strong>género y número</strong>.",
+            "Se clasifica en <strong>común / propio</strong> y actúa como <strong>núcleo del Sintagma Nominal</strong>."
+          ],
+          exampleHTML: "La <mark>afición</mark> celebró la victoria en el <mark>estadio</mark>.",
+          note: "«Afición» y «estadio» son sustantivos comunes que funcionan como núcleos de SN."
+        },
+        Adj: {
+          code: "Adj",
+          name: "Adjetivo",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Variable", cls: "trait-variable" },
+            { text: "Significado Léxico", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Expresa <strong>cualidades o propiedades</strong> del sustantivo al que acompaña.",
+            "Concuerda en <strong>género y número</strong> con el sustantivo.",
+            "Puede ser <strong>especificativo</strong> o <strong>explicativo</strong>, y funciona como adyacente, atributo o predicativo."
+          ],
+          exampleHTML: "El jugador <mark>rápido</mark> superó a la defensa <mark>rival</mark>.",
+          note: "«Rápido» y «rival» concuerdan en género y número con sus sustantivos."
+        },
+        Det: {
+          code: "Det",
+          name: "Determinante",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Variable", cls: "trait-variable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Acompaña y presenta al sustantivo concretando su significado.",
+            "Concuerda en <strong>género y número</strong> con el sustantivo.",
+            "Tipos: <strong>artículos</strong> y <strong>adjetivos determinativos</strong> (demostrativos, posesivos, numerales, indefinidos, interrogativos, exclamativos y relativos)."
+          ],
+          exampleHTML: "<mark>Aquellos</mark> <mark>tres</mark> futbolistas entrenan en <mark>nuestro</mark> campo.",
+          note: "«Aquellos» (demostrativo), «tres» (numeral) y «nuestro» (posesivo) preceden a un sustantivo."
+        },
+        Pro: {
+          code: "Pro",
+          name: "Pronombre",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Variable", cls: "trait-variable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "<strong>Sustituye al sustantivo</strong> o a todo un sintagma nominal (nunca lo acompaña).",
+            "Varía en <strong>género, número y persona</strong>.",
+            "Tipos: <strong>personales</strong>, <strong>demostrativos</strong> (esto, eso, aquello), <strong>posesivos</strong>, numerales, indefinidos, interrogativos y relativos."
+          ],
+          exampleHTML: "<mark>Nosotros</mark> pasamos el balón, pero <mark>ellos</mark> <mark>lo</mark> interceptaron.",
+          note: "«Nosotros», «ellos» y «lo» sustituyen a los jugadores y al balón."
+        },
+        Adv: {
+          code: "Adv",
+          name: "Adverbio",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Invariable", cls: "trait-invariable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Es una palabra <strong>invariable</strong>: no tiene género ni número.",
+            "Expresa circunstancias de <strong>lugar, tiempo, modo, cantidad, afirmación, negación o duda</strong>.",
+            "Complementa a un verbo (CC), a un adjetivo o a otro adverbio."
+          ],
+          exampleHTML: "El equipo jugó <mark>estupendamente</mark> <mark>ayer</mark>.",
+          note: "«Estupendamente» (modo) y «ayer» (tiempo) son invariables."
+        },
+        Pre: {
+          code: "Pre",
+          name: "Preposición",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Invariable", cls: "trait-invariable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Es una palabra <strong>invariable</strong> que funciona como <strong>enlace (E)</strong>.",
+            "Introduce un término formando un <strong>Sintagma Preposicional</strong>.",
+            "Lista: <em>a, ante, bajo, cabe, con, contra, de, desde, durante, en, entre, hacia, hasta, mediante, para, por, según, sin, so, sobre, tras, versus, vía</em>."
+          ],
+          exampleHTML: "Corrió <mark>hacia</mark> la portería <mark>sin</mark> oposición.",
+          note: "«Hacia» y «sin» funcionan como enlaces dentro de sus sintagmas preposicionales."
+        },
+        Con: {
+          code: "Con",
+          name: "Conjunción",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Invariable", cls: "trait-invariable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Es una palabra <strong>invariable</strong> que funciona como <strong>nexo (Nx)</strong>.",
+            "Une palabras, sintagmas u oraciones sin introducir un sintagma preposicional.",
+            "Pueden ser <strong>coordinantes</strong> (<em>y, e, ni, o, u, pero, sino</em>) o <strong>subordinantes</strong> (<em>que, porque, aunque, si...</em>)."
+          ],
+          exampleHTML: "Chutó con fuerza, <mark>pero</mark> el portero <mark>y</mark> el poste evitaron el gol.",
+          note: "«Pero» (adversativa) y «y» (copulativa) actúan como nexos invariables."
+        },
+        Int: {
+          code: "Int",
+          name: "Interjección",
+          captain: false,
+          styleClass: "",
+          badges: [
+            { text: "Palabra Invariable", cls: "trait-invariable" },
+            { text: "Significado Gramatical", cls: "trait-meaning" }
+          ],
+          traits: [
+            "Es una palabra <strong>invariable</strong> que suele escribirse entre signos de exclamación.",
+            "Expresa <strong>emociones, sentimientos, impresiones</strong> o sirve para saludar.",
+            "Por sí sola forma un <strong>enunciado no oracional (frase)</strong>."
+          ],
+          exampleHTML: "<mark>¡Gol!</mark> <mark>¡Qué emoción</mark> en el último minuto!",
+          note: "«¡Gol!» y «¡Ey!» funcionan de manera independiente sin verbo."
+        }
       },
-      Sus: {
-        code: "Sus",
-        name: "Sustantivo (Nombre)",
-        captain: false,
-        styleClass: "is-noun",
-        variable: true,
-        meaning: "Significado Léxico",
-        traits: [
-          "Designa <strong>personas, animales, objetos, ideas o sentimientos</strong>.",
-          "Admite morfemas flexivos de <strong>género y número</strong>.",
-          "Se clasifica en <strong>común / propio</strong> (y concreto/abstracto, individual/colectivo) y actúa como <strong>núcleo del Sintagma Nominal</strong>."
-        ],
-        exampleHTML: "La <mark>afición</mark> celebró la victoria en el <mark>estadio</mark>.",
-        note: "«Afición» y «estadio» son sustantivos comunes que funcionan como núcleos de sus respectivos sintagmas nominales."
-      },
-      Adj: {
-        code: "Adj",
-        name: "Adjetivo",
-        captain: false,
-        styleClass: "",
-        variable: true,
-        meaning: "Significado Léxico",
-        traits: [
-          "Expresa <strong>cualidades o propiedades</strong> del sustantivo al que acompaña.",
-          "Concuerda en <strong>género y número</strong> con el sustantivo y presenta grados.",
-          "Puede ser <strong>especificativo</strong> (restringe el significado) o <strong>explicativo</strong> (destaca una cualidad), y funciona como adyacente, atributo o predicativo."
-        ],
-        exampleHTML: "El jugador <mark>rápido</mark> superó a la defensa <mark>rival</mark>.",
-        note: "«Rápido» y «rival» concuerdan en género y número con los sustantivos «jugador» y «defensa»."
-      },
-      Det: {
-        code: "Det",
-        name: "Determinante",
-        captain: false,
-        styleClass: "",
-        variable: true,
-        meaning: "Significado Gramatical",
-        traits: [
-          "Acompaña y presenta al sustantivo concretando su significado.",
-          "Concuerda en <strong>género y número</strong> con el sustantivo.",
-          "Tipos: <strong>artículos</strong> (det./indet.) y <strong>adjetivos determinativos</strong> (demostrativos, posesivos, numerales, indefinidos, interrogativos, exclamativos y relativos)."
-        ],
-        exampleHTML: "<mark>Aquellos</mark> <mark>tres</mark> futbolistas entrenan en <mark>nuestro</mark> campo.",
-        note: "«Aquellos» (demostrativo), «tres» (numeral cardinal) y «nuestro» (posesivo) preceden y determinan a un sustantivo."
-      },
-      Pro: {
-        code: "Pro",
-        name: "Pronombre",
-        captain: false,
-        styleClass: "",
-        variable: true,
-        meaning: "Significado Gramatical",
-        traits: [
-          "<strong>Sustituye al sustantivo</strong> o a todo un sintagma nominal (nunca lo acompaña).",
-          "Varía en <strong>género, número y persona</strong>.",
-          "Tipos: <strong>personales</strong> (yo, me, nos...), <strong>demostrativos</strong> (esto, eso, aquello...), <strong>posesivos</strong> (mío, tuyo...), numerales, indefinidos, interrogativos y relativos."
-        ],
-        exampleHTML: "<mark>Nosotros</mark> pasamos el balón, pero <mark>ellos</mark> <mark>lo</mark> interceptaron.",
-        note: "«Nosotros», «ellos» y «lo» son pronombres personales que sustituyen a los jugadores y al balón."
-      },
-      Adv: {
-        code: "Adv",
-        name: "Adverbio",
-        captain: false,
-        styleClass: "",
-        variable: false,
-        meaning: "Significado Gramatical",
-        traits: [
-          "Es una palabra <strong>invariable</strong>: no tiene género ni número.",
-          "Expresa circunstancias de <strong>lugar, tiempo, modo, cantidad, afirmación, negación o duda</strong>.",
-          "Complementa a un verbo (CC), a un adjetivo o a otro adverbio."
-        ],
-        exampleHTML: "El equipo jugó <mark>estupendamente</mark> <mark>ayer</mark>.",
-        note: "«Estupendamente» (modo) y «ayer» (tiempo) no admiten plural ni femenino."
-      },
-      Pre: {
-        code: "Pre",
-        name: "Preposición",
-        captain: false,
-        styleClass: "",
-        variable: false,
-        meaning: "Significado Gramatical",
-        traits: [
-          "Es una palabra <strong>invariable</strong> que funciona como <strong>enlace (E)</strong>.",
-          "Relaciona palabras o sintagmas subordinando un término a otro (introduce el Sintagma Preposicional).",
-          "Lista: <em>a, ante, bajo, cabe, con, contra, de, desde, durante, en, entre, hacia, hasta, mediante, para, por, según, sin, so, sobre, tras, versus, vía</em>."
-        ],
-        exampleHTML: "Corrió <mark>hacia</mark> la portería <mark>sin</mark> oposición.",
-        note: "«Hacia» y «sin» funcionan como enlaces dentro de sus respectivos sintagmas preposicionales."
-      },
-      Con: {
-        code: "Con",
-        name: "Conjunción",
-        captain: false,
-        styleClass: "",
-        variable: false,
-        meaning: "Significado Gramatical",
-        traits: [
-          "Es una palabra <strong>invariable</strong> que funciona como <strong>nexo (Nx)</strong>.",
-          "Une palabras, sintagmas u oraciones sin introducir un sintagma preposicional.",
-          "Pueden ser <strong>coordinantes</strong> (<em>y, e, ni, o, u, pero, sino</em>) o <strong>subordinantes</strong> (<em>que, porque, aunque, si...</em>)."
-        ],
-        exampleHTML: "Chutó con fuerza, <mark>pero</mark> el portero <mark>y</mark> el poste evitaron el gol.",
-        note: "«Pero» (adversativa) y «y» (copulativa) actúan como nexos invariables."
-      },
-      Int: {
-        code: "Int",
-        name: "Interjección",
-        captain: false,
-        styleClass: "",
-        variable: false,
-        meaning: "Significado Gramatical",
-        traits: [
-          "Es una palabra <strong>invariable</strong> que suele escribirse entre signos de exclamación.",
-          "Expresa <strong>emociones, sentimientos, impresiones</strong> o sirve para saludar y llamar la atención.",
-          "Por sí sola forma un <strong>enunciado no oracional (frase)</strong>."
-        ],
-        exampleHTML: "<mark>¡Gol!</mark> <mark>¡Qué emoción</mark> en el último minuto!",
-        note: "«¡Gol!» y «¡Ey!» / «¡Hola!» funcionan de manera independiente sin verbo."
+      sintaxis: {
+        Atri: {
+          code: "Atri",
+          name: "Atributo",
+          captain: true,
+          styleClass: "is-syntax",
+          badges: [
+            { text: "1ª Evaluación", cls: "trait-meaning" },
+            { text: "Predicado Nominal", cls: "trait-variable" }
+          ],
+          traits: [
+            "Aparece únicamente con <strong>verbos copulativos</strong> (<em>ser, estar, parecer</em>).",
+            "Expresa una cualidad o estado del sujeto y <strong>concuerda con él</strong> en género y número cuando es adjetivo o sustantivo.",
+            "Se puede sustituir por el pronombre neutro <strong>«lo»</strong> (<em>Tú lo eres</em>)."
+          ],
+          exampleHTML: "Tú eres <mark>asturiano</mark>. / El partido parece <mark>muy emocionante</mark>.",
+          note: "«Asturiano» y «muy emocionante» acompañan a verbos copulativos y se sustituyen por «lo»."
+        },
+        CC: {
+          code: "CC",
+          name: "Complemento Circunstancial",
+          captain: false,
+          styleClass: "is-syntax",
+          badges: [
+            { text: "1ª Evaluación", cls: "trait-meaning" },
+            { text: "SAdv / SPrep / SN", cls: "trait-variable" }
+          ],
+          traits: [
+            "Expresa las <strong>circunstancias</strong> en las que se desarrolla la acción del verbo (lugar, tiempo, modo, cantidad, compañía, instrumento, causa, finalidad).",
+            "Es un complemento <strong>no exigido</strong> por el verbo (se puede suprimir sin que la oración sea agramatical).",
+            "El <strong>CCM</strong> suele ser un adverbio invariable (<em>camina despacio</em>, <em>canta estupendamente</em>)."
+          ],
+          exampleHTML: "El niño dormía <mark>ayer</mark> (CCT) <mark>en su cuna</mark> (CCL).",
+          note: "«Ayer» (SAdv) y «en su cuna» (SPrep) indican tiempo y lugar de la acción verbal."
+        },
+        PvoSj: {
+          code: "Pvo Sj",
+          name: "Predicativo de Sujeto",
+          captain: false,
+          styleClass: "is-syntax",
+          badges: [
+            { text: "1ª Evaluación", cls: "trait-meaning" },
+            { text: "Predicado Verbal", cls: "trait-variable" }
+          ],
+          traits: [
+            "Complementa a la vez a un <strong>verbo predicativo (pleno)</strong> y al <strong>sujeto</strong>.",
+            "Suele ser un <strong>adjetivo variable</strong> que concuerda en género y número con el sujeto.",
+            "A diferencia del CCM, no es invariable (<em>El muchacho camina distraído / La chica canta desanimada</em>) ni se sustituye por «lo»."
+          ],
+          exampleHTML: "Ese chico nada <mark>tranquilo</mark>. / Su amiga vive <mark>feliz</mark>.",
+          note: "«Tranquilo» y «feliz» son adjetivos variables que modifican al verbo pleno y concuerdan con el sujeto."
+        }
       }
     };
 
     /* ==========================================================
-       INTERFAZ Y EVENTOS
+       3. LÓGICA DE PIZARRA DE ALINEACIONES
        ========================================================== */
-    const buttons = document.querySelectorAll('.player-node');
+    let currentLineupTeam = 'morfo';
+    const selectedPlayerByTeam = { morfo: 'Vb', sintaxis: 'Atri' };
+
+    const tabMorfo = document.getElementById('tab-morfo');
+    const tabSintaxis = document.getElementById('tab-sintaxis');
+    const teamMainTitle = document.getElementById('team-main-title');
+    const teamFormation = document.getElementById('team-formation');
+    const layerMorfo = document.getElementById('layer-morfo');
+    const layerSintaxis = document.getElementById('layer-sintaxis');
+    const helperHint = document.getElementById('helper-hint');
+
     const cardJersey = document.getElementById('card-jersey');
     const cardName = document.getElementById('card-name');
     const cardCaptain = document.getElementById('card-captain');
@@ -1193,47 +1648,497 @@
     const cardExample = document.getElementById('card-example');
     const cardNote = document.getElementById('card-note');
 
-    function renderPlayer(key) {
-      const data = morphologyData[key];
+    function renderLineupCard(team, key) {
+      const data = teamRosters[team]?.[key];
       if (!data) return;
 
-      buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.key === key));
+      selectedPlayerByTeam[team] = key;
+
+      document.querySelectorAll(`.player-node[data-team="${team}"]`).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.key === key);
+      });
 
       cardJersey.textContent = data.code;
       cardJersey.className = 'mini-jersey ' + data.styleClass;
       cardName.textContent = data.name;
       cardCaptain.style.display = data.captain ? 'inline-block' : 'none';
 
-      const varClass = data.variable ? 'trait-variable' : 'trait-invariable';
-      const varLabel = data.variable ? 'Palabra Variable' : 'Palabra Invariable';
-
-      cardBadges.innerHTML = `
-        <span class="trait-badge ${varClass}">${varLabel}</span>
-        <span class="trait-badge trait-meaning">${data.meaning}</span>
-      `;
+      cardBadges.innerHTML = data.badges
+        .map(b => `<span class="trait-badge ${b.cls}">${b.text}</span>`)
+        .join('');
 
       cardTraits.innerHTML = data.traits.map(t => `<li>${t}</li>`).join('');
       cardExample.innerHTML = data.exampleHTML;
       cardNote.textContent = data.note;
     }
 
-    // Arrancar sonido ambiente en la primera interacción del usuario con la web
-    const unlockAudio = () => {
-      SoundEngine.initOnInteraction();
-      document.removeEventListener('pointerdown', unlockAudio);
-    };
-    document.addEventListener('pointerdown', unlockAudio);
+    function switchLineupTeam(team) {
+      currentLineupTeam = team;
+      const isMorfo = team === 'morfo';
 
-    // Clic en jugadores: cambia ficha + suena "¡Pop!"
-    buttons.forEach(btn => {
+      tabMorfo.classList.toggle('active', isMorfo);
+      tabSintaxis.classList.toggle('active', !isMorfo);
+      tabMorfo.setAttribute('aria-selected', isMorfo);
+      tabSintaxis.setAttribute('aria-selected', !isMorfo);
+
+      layerMorfo.classList.toggle('hidden', !isMorfo);
+      layerSintaxis.classList.toggle('hidden', isMorfo);
+
+      teamMainTitle.textContent = isMorfo ? 'MORFOLOGÍA FC' : 'SINTAXIS CF';
+      teamFormation.textContent = isMorfo ? '4-4-1' : '1ª EV · CURSO';
+      helperHint.textContent = isMorfo
+        ? 'Haz clic en cualquier jugador del campo para ver su ficha'
+        : '1ª ev activa (CC, Atri, Pvo Sj) · 2ª y 3ª ev bloqueadas por el momento';
+
+      renderLineupCard(team, selectedPlayerByTeam[team]);
+    }
+
+    tabMorfo.addEventListener('click', () => {
+      SoundEngine.initOnInteraction();
+      SoundEngine.playPop();
+      switchLineupTeam('morfo');
+    });
+
+    tabSintaxis.addEventListener('click', () => {
+      SoundEngine.initOnInteraction();
+      SoundEngine.playPop();
+      switchLineupTeam('sintaxis');
+    });
+
+    document.querySelectorAll('.player-node[data-key]').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.disabled) return;
         SoundEngine.initOnInteraction();
         SoundEngine.playPop();
-        renderPlayer(btn.dataset.key);
+        renderLineupCard(btn.dataset.team, btn.dataset.key);
       });
     });
 
-    // Controles del menú de Ajustes (ruedita)
+    // Inicializar ficha inicial
+    renderLineupCard('morfo', 'Vb');
+
+    /* ==========================================================
+       4. MOTOR DE PARTIDO JUGABLE (MORFOLOGÍA FC vs SINTAXIS CF)
+       ========================================================== */
+    const lineupView = document.getElementById('lineup-view');
+    const matchView = document.getElementById('match-view');
+    const openMatchBtn = document.getElementById('open-match-btn');
+    const backToLineupBtn = document.getElementById('back-to-lineup-btn');
+    const changeTeamBtn = document.getElementById('change-team-btn');
+    const teamSelectOverlay = document.getElementById('team-select-overlay');
+    const pickMorfoBtn = document.getElementById('pick-morfo-btn');
+    const pickSintaxisBtn = document.getElementById('pick-sintaxis-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const matchTimerEl = document.getElementById('match-timer');
+    const activeControlLabel = document.getElementById('active-control-label');
+    const goalBanner = document.getElementById('goal-banner');
+
+    const canvas = document.getElementById('match-canvas');
+    const c = canvas.getContext('2d');
+
+    const W = canvas.width;   // 960
+    const H = canvas.height;  // 570
+    const PAD = 38;
+    const GOAL_H = 150;
+    const GOAL_TOP = (H - GOAL_H) / 2;
+    const GOAL_BOT = (H + GOAL_H) / 2;
+
+    const keysDown = {};
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keysDown[k] = true;
+      if (['w', 'a', 's', 'd', ' '].includes(k) && matchView.classList.contains('active')) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keysDown[e.key.toLowerCase()] = false;
+    });
+
+    let gameLoopId = null;
+    let userTeam = null; // 'morfo' o 'sintaxis'
+    let score = { morfo: 0, sintaxis: 0 };
+    let matchSeconds = 0;
+    let lastTimestamp = 0;
+    let goalFreezeTimer = 0;
+
+    const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 12 };
+    let players = [];
+
+    function createMatchEntities() {
+      players = [
+        // EQUIPO IZQUIERDA: MORFOLOGÍA FC
+        { team: 'morfo', label: '', isGK: true, isCaptain: false, homeX: PAD + 22, homeY: H / 2, x: PAD + 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#1e293b', textCol: '#fff' },
+        { team: 'morfo', label: 'Sus', isGK: false, isCaptain: false, homeX: 210, homeY: 175, x: 210, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
+        { team: 'morfo', label: 'Adj', isGK: false, isCaptain: false, homeX: 210, homeY: 395, x: 210, y: 395, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
+        { team: 'morfo', label: 'Pre', isGK: false, isCaptain: false, homeX: 340, homeY: 150, x: 340, y: 150, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
+        { team: 'morfo', label: 'Adv', isGK: false, isCaptain: false, homeX: 340, homeY: 420, x: 340, y: 420, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
+        { team: 'morfo', label: 'Vb', isGK: false, isCaptain: true, homeX: 410, homeY: H / 2, x: 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#f59e0b', textCol: '#111' },
+
+        // EQUIPO DERECHA: SINTAXIS CF
+        { team: 'sintaxis', label: '', isGK: true, isCaptain: false, homeX: W - PAD - 22, homeY: H / 2, x: W - PAD - 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#0f172a', textCol: '#fff' },
+        { team: 'sintaxis', label: 'CC', isGK: false, isCaptain: false, homeX: W - 260, homeY: 175, x: W - 260, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
+        { team: 'sintaxis', label: 'Pvo', isGK: false, isCaptain: false, homeX: W - 260, homeY: 395, x: W - 260, y: 395, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
+        { team: 'sintaxis', label: 'Atri', isGK: false, isCaptain: true, homeX: W - 410, homeY: H / 2, x: W - 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#38bdf8', textCol: '#0f172a' }
+      ];
+    }
+
+    function resetPositionsAfterGoal() {
+      ball.x = W / 2;
+      ball.y = H / 2;
+      ball.vx = 0;
+      ball.vy = 0;
+      players.forEach(p => {
+        p.x = p.homeX;
+        p.y = p.homeY;
+        p.vx = 0;
+        p.vy = 0;
+      });
+    }
+
+    function startMatchWithTeam(chosenTeam) {
+      userTeam = chosenTeam;
+      score = { morfo: 0, sintaxis: 0 };
+      matchSeconds = 0;
+      goalFreezeTimer = 0;
+      scoreDisplay.textContent = '0 - 0';
+      activeControlLabel.textContent = chosenTeam === 'morfo'
+        ? 'Controlando: Capitán Verbo (Vb) — Morfología FC'
+        : 'Controlando: Capitán Atributo (Atri) — Sintaxis CF';
+
+      createMatchEntities();
+      resetPositionsAfterGoal();
+      teamSelectOverlay.classList.add('hidden');
+      SoundEngine.initOnInteraction();
+      SoundEngine.playPop();
+
+      if (!gameLoopId) {
+        lastTimestamp = performance.now();
+        gameLoopId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function triggerGoal(scoringTeam) {
+      score[scoringTeam]++;
+      scoreDisplay.textContent = `${score.morfo} - ${score.sintaxis}`;
+      goalFreezeTimer = 1.6;
+      goalBanner.textContent = scoringTeam === 'morfo'
+        ? '¡GOOOL DE MORFOLOGÍA FC!'
+        : '¡GOOOL DE SINTAXIS CF!';
+      goalBanner.classList.add('show');
+      SoundEngine.playGoalCheer();
+
+      setTimeout(() => {
+        goalBanner.classList.remove('show');
+        resetPositionsAfterGoal();
+      }, 1500);
+    }
+
+    function updatePhysics(dt) {
+      if (!userTeam) return;
+
+      if (goalFreezeTimer > 0) {
+        goalFreezeTimer -= dt;
+        return;
+      }
+
+      matchSeconds += dt;
+      const mins = String(Math.floor(matchSeconds / 60)).padStart(2, '0');
+      const secs = String(Math.floor(matchSeconds % 60)).padStart(2, '0');
+      matchTimerEl.textContent = `${mins}:${secs}`;
+
+      // 1. Movimiento del Capitán controlado por el usuario (WASD)
+      const captain = players.find(p => p.team === userTeam && p.isCaptain);
+      if (captain) {
+        let ix = 0, iy = 0;
+        if (keysDown['w']) iy -= 1;
+        if (keysDown['s']) iy += 1;
+        if (keysDown['a']) ix -= 1;
+        if (keysDown['d']) ix += 1;
+        if (ix !== 0 && iy !== 0) {
+          const inv = 1 / Math.SQRT2;
+          ix *= inv;
+          iy *= inv;
+        }
+        const speed = 295;
+        captain.vx = ix * speed;
+        captain.vy = iy * speed;
+        captain.x += captain.vx * dt;
+        captain.y += captain.vy * dt;
+      }
+
+      // 2. IA para porteros y resto de jugadores
+      players.forEach(p => {
+        if (p === captain) return;
+
+        if (p.isGK) {
+          // Portero sigue la Y del balón dentro de su portería
+          const targetY = Math.max(GOAL_TOP + 18, Math.min(GOAL_BOT - 18, ball.y));
+          const dy = targetY - p.y;
+          p.vy = Math.max(-185, Math.min(185, dy * 4.5));
+          p.y += p.vy * dt;
+          p.x = p.homeX;
+          return;
+        }
+
+        // Jugadores de campo IA: el más cercano de cada equipo va al balón, los demás mantienen posición táctica
+        const teammates = players.filter(t => t.team === p.team && !t.isGK && t !== captain);
+        let closestToBall = teammates[0];
+        let bestDist = Infinity;
+        teammates.forEach(t => {
+          const d = Math.hypot(ball.x - t.x, ball.y - t.y);
+          if (d < bestDist) {
+            bestDist = d;
+            closestToBall = t;
+          }
+        });
+
+        let tx = p.homeX;
+        let ty = p.homeY;
+
+        if (p === closestToBall) {
+          tx = ball.x;
+          ty = ball.y;
+        } else {
+          // Acompañar ligeramente la jugada según la posición del balón
+          const shiftX = (ball.x - W / 2) * 0.28;
+          const shiftY = (ball.y - H / 2) * 0.22;
+          tx = p.homeX + shiftX;
+          ty = p.homeY + shiftY;
+        }
+
+        const dx = tx - p.x;
+        const dy = ty - p.y;
+        const dist = Math.hypot(dx, dy);
+        const aiSpeed = (p === closestToBall) ? 195 : 140;
+
+        if (dist > 4) {
+          p.vx = (dx / dist) * aiSpeed;
+          p.vy = (dy / dist) * aiSpeed;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        } else {
+          p.vx = 0;
+          p.vy = 0;
+        }
+      });
+
+      // Mantener jugadores dentro del campo
+      players.forEach(p => {
+        p.x = Math.max(PAD + p.r, Math.min(W - PAD - p.r, p.x));
+        p.y = Math.max(PAD + p.r, Math.min(H - PAD - p.r, p.y));
+      });
+
+      // 3. Movimiento y fricción del balón
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      const friction = Math.pow(0.28, dt);
+      ball.vx *= friction;
+      ball.vy *= friction;
+
+      // Rebote en bandas superior e inferior
+      if (ball.y - ball.r < PAD) {
+        ball.y = PAD + ball.r;
+        ball.vy = Math.abs(ball.vy) * 0.82;
+      } else if (ball.y + ball.r > H - PAD) {
+        ball.y = H - PAD - ball.r;
+        ball.vy = -Math.abs(ball.vy) * 0.82;
+      }
+
+      // Detección de GOL o rebote en línea de fondo
+      if (ball.x - ball.r < PAD) {
+        if (ball.y > GOAL_TOP && ball.y < GOAL_BOT) {
+          triggerGoal('sintaxis');
+          return;
+        } else {
+          ball.x = PAD + ball.r;
+          ball.vx = Math.abs(ball.vx) * 0.82;
+        }
+      } else if (ball.x + ball.r > W - PAD) {
+        if (ball.y > GOAL_TOP && ball.y < GOAL_BOT) {
+          triggerGoal('morfo');
+          return;
+        } else {
+          ball.x = W - PAD - ball.r;
+          ball.vx = -Math.abs(ball.vx) * 0.82;
+        }
+      }
+
+      // 4. Colisión Jugadores <-> Balón (y chute fuerte con ESPACIO)
+      players.forEach(p => {
+        const dx = ball.x - p.x;
+        const dy = ball.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = p.r + ball.r;
+
+        if (dist < minDist && dist > 0.001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          ball.x = p.x + nx * (minDist + 1);
+          ball.y = p.y + ny * (minDist + 1);
+
+          const isShooting = (p === captain && keysDown[' ']);
+          const kickPower = isShooting ? 680 : (p.isGK ? 460 : 360);
+
+          ball.vx = nx * kickPower + p.vx * 0.45;
+          ball.vy = ny * kickPower + p.vy * 0.45;
+          SoundEngine.playKick();
+        } else if (p === captain && keysDown[' '] && dist < minDist + 16 && dist > 0.001) {
+          // Chute si está justo al lado del balón y pulsa Espacio
+          const nx = dx / dist;
+          const ny = dy / dist;
+          ball.vx = nx * 690;
+          ball.vy = ny * 690;
+          SoundEngine.playKick();
+        }
+      });
+    }
+
+    function drawPitch() {
+      // Césped con franjas verticales
+      const stripeW = (W - PAD * 2) / 10;
+      for (let i = 0; i < 10; i++) {
+        c.fillStyle = i % 2 === 0 ? '#275c17' : '#2e6a1c';
+        c.fillRect(PAD + i * stripeW, PAD, stripeW, H - PAD * 2);
+      }
+
+      // Líneas blancas del terreno
+      c.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+      c.lineWidth = 3;
+      c.strokeRect(PAD, PAD, W - PAD * 2, H - PAD * 2);
+
+      // Línea central y círculo central
+      c.beginPath();
+      c.moveTo(W / 2, PAD);
+      c.lineTo(W / 2, H - PAD);
+      c.stroke();
+
+      c.beginPath();
+      c.arc(W / 2, H / 2, 72, 0, Math.PI * 2);
+      c.stroke();
+
+      // Áreas grandes
+      const boxW = 135;
+      const boxH = 290;
+      c.strokeRect(PAD, (H - boxH) / 2, boxW, boxH);
+      c.strokeRect(W - PAD - boxW, (H - boxH) / 2, boxW, boxH);
+
+      // Porterías (redes exteriores)
+      c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      c.fillRect(PAD - 24, GOAL_TOP, 24, GOAL_H);
+      c.fillRect(W - PAD, GOAL_TOP, 24, GOAL_H);
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 3.5;
+      c.strokeRect(PAD - 24, GOAL_TOP, 24, GOAL_H);
+      c.strokeRect(W - PAD, GOAL_TOP, 24, GOAL_H);
+    }
+
+    function drawEntities() {
+      // Jugadores
+      players.forEach(p => {
+        // Sombra
+        c.beginPath();
+        c.ellipse(p.x, p.y + p.r * 0.75, p.r * 0.85, p.r * 0.38, 0, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        c.fill();
+
+        // Aro indicador si es el Capitán controlado por el usuario
+        if (p.team === userTeam && p.isCaptain) {
+          c.beginPath();
+          c.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
+          c.strokeStyle = '#a3e635';
+          c.lineWidth = 3;
+          c.stroke();
+        }
+
+        // Ficha del jugador
+        c.beginPath();
+        c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        c.fillStyle = p.color;
+        c.fill();
+        c.lineWidth = 2.5;
+        c.strokeStyle = p.isGK ? 'rgba(255,255,255,0.75)' : '#111827';
+        c.stroke();
+
+        // Texto (los porteros no tienen nombre)
+        if (p.label) {
+          c.fillStyle = p.textCol;
+          c.font = '800 13px Segoe UI, sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(p.label, p.x, p.y + 0.5);
+        }
+
+        // Brazalete C en los capitanes
+        if (p.isCaptain) {
+          c.fillStyle = '#facc15';
+          c.fillRect(p.x - p.r - 2, p.y - p.r - 6, 16, 13);
+          c.fillStyle = '#111827';
+          c.font = '900 10px Segoe UI, sans-serif';
+          c.fillText('C', p.x - p.r + 6, p.y - p.r + 1);
+        }
+      });
+
+      // Balón de fútbol
+      c.beginPath();
+      c.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      c.fillStyle = '#ffffff';
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = '#0f172a';
+      c.stroke();
+
+      // Pentágono central del balón
+      c.beginPath();
+      c.arc(ball.x, ball.y, ball.r * 0.42, 0, Math.PI * 2);
+      c.fillStyle = '#1e293b';
+      c.fill();
+    }
+
+    function gameLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      updatePhysics(dt);
+      c.clearRect(0, 0, W, H);
+      drawPitch();
+      drawEntities();
+
+      gameLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    // Navegación entre Pizarra y Partido
+    openMatchBtn.addEventListener('click', () => {
+      SoundEngine.initOnInteraction();
+      SoundEngine.playPop();
+      lineupView.classList.add('hidden');
+      matchView.classList.add('active');
+      teamSelectOverlay.classList.remove('hidden');
+      createMatchEntities();
+      c.clearRect(0, 0, W, H);
+      drawPitch();
+      drawEntities();
+    });
+
+    backToLineupBtn.addEventListener('click', () => {
+      SoundEngine.playPop();
+      matchView.classList.remove('active');
+      lineupView.classList.remove('hidden');
+      userTeam = null;
+    });
+
+    changeTeamBtn.addEventListener('click', () => {
+      SoundEngine.playPop();
+      userTeam = null;
+      teamSelectOverlay.classList.remove('hidden');
+    });
+
+    pickMorfoBtn.addEventListener('click', () => startMatchWithTeam('morfo'));
+    pickSintaxisBtn.addEventListener('click', () => startMatchWithTeam('sintaxis'));
+
+    /* ==========================================================
+       5. CONTROLES DE AJUSTES DE SONIDO Y BLOQUEO DE SELECCIÓN
+       ========================================================== */
     const settingsBtn = document.getElementById('settings-btn');
     const settingsPanel = document.getElementById('settings-panel');
     const sfxToggle = document.getElementById('sfx-toggle');
@@ -1244,6 +2149,12 @@
     const ambientVolLabel = document.getElementById('ambient-vol-label');
     const testPopBtn = document.getElementById('test-pop-btn');
 
+    const unlockAudio = () => {
+      SoundEngine.initOnInteraction();
+      document.removeEventListener('pointerdown', unlockAudio);
+    };
+    document.addEventListener('pointerdown', unlockAudio);
+
     settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       SoundEngine.initOnInteraction();
@@ -1252,9 +2163,7 @@
       settingsBtn.setAttribute('aria-expanded', isOpen);
     });
 
-    settingsPanel.addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
+    settingsPanel.addEventListener('click', (e) => e.stopPropagation());
 
     document.addEventListener('click', () => {
       if (settingsPanel.classList.contains('visible')) {
@@ -1264,31 +2173,19 @@
       }
     });
 
-    sfxToggle.addEventListener('change', (e) => {
-      SoundEngine.setSfxEnabled(e.target.checked);
-    });
-
+    sfxToggle.addEventListener('change', (e) => SoundEngine.setSfxEnabled(e.target.checked));
     sfxVolume.addEventListener('input', (e) => {
-      const val = e.target.value;
-      sfxVolLabel.textContent = val + '%';
-      SoundEngine.setSfxVolume(val);
+      sfxVolLabel.textContent = e.target.value + '%';
+      SoundEngine.setSfxVolume(e.target.value);
     });
+    testPopBtn.addEventListener('click', () => SoundEngine.playPop());
 
-    testPopBtn.addEventListener('click', () => {
-      SoundEngine.playPop();
-    });
-
-    ambientToggle.addEventListener('change', (e) => {
-      SoundEngine.setAmbientEnabled(e.target.checked);
-    });
-
+    ambientToggle.addEventListener('change', (e) => SoundEngine.setAmbientEnabled(e.target.checked));
     ambientVolume.addEventListener('input', (e) => {
-      const val = e.target.value;
-      ambientVolLabel.textContent = val + '%';
-      SoundEngine.setAmbientVolume(val);
+      ambientVolLabel.textContent = e.target.value + '%';
+      SoundEngine.setAmbientVolume(e.target.value);
     });
 
-    // Bloqueo de selección de texto
     document.addEventListener('selectstart', (e) => e.preventDefault());
   </script>
 </body>
