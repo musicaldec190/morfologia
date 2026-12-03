@@ -852,6 +852,26 @@
       touch-action: none;
     }
 
+    /* Botón Saltar Animación Inicial */
+    .skip-intro-btn {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(11, 22, 8, 0.88);
+      color: #facc15;
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 14;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .skip-intro-btn.visible { display: inline-flex; align-items: center; gap: 0.35rem; }
+
     /* ==========================================================
        CONTROLES TÁCTILES MÓVIL / IPAD (JOYSTICK + BOTÓN CHUTE)
        ========================================================== */
@@ -882,7 +902,6 @@
       flex-shrink: 0;
     }
 
-    /* Cruceta guía sutil dentro del joystick */
     .joystick-zone::before,
     .joystick-zone::after {
       content: "";
@@ -1028,19 +1047,6 @@
 
     .pick-name { font-size: 1.1rem; font-weight: 800; color: #ffffff; }
     .pick-captain { font-size: 0.78rem; color: #facc15; font-weight: 700; }
-
-    .controls-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      background: rgba(10, 20, 7, 0.78);
-      padding: 0.6rem 1rem;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
 
     .kbd {
       display: inline-block;
@@ -1268,6 +1274,7 @@
       <div class="canvas-stage">
         <canvas id="match-canvas" width="960" height="570"></canvas>
         <div class="goal-banner" id="goal-banner">¡GOOOOL!</div>
+        <button type="button" class="skip-intro-btn" id="skip-intro-btn">Saltar presentación ⏭</button>
 
         <!-- Selector previo al saque inicial -->
         <div class="team-select-overlay" id="team-select-overlay">
@@ -1290,7 +1297,7 @@
         </div>
       </div>
 
-      <!-- Controles táctiles para móvil / iPad (Joystick + Chutar) -->
+      <!-- Controles táctiles para móvil / iPad -->
       <div class="touch-controls-bar" aria-label="Controles táctiles">
         <div class="joystick-zone" id="joystick-zone" aria-label="Joystick de movimiento">
           <div class="joystick-knob" id="joystick-knob"></div>
@@ -1854,7 +1861,7 @@
     renderLineupCard('morfo', 'Vb');
 
     /* ==========================================================
-       4. MOTOR DE PARTIDO JUGABLE + JOYSTICK TÁCTIL + SAQUE DE CENTRO
+       4. MOTOR DE PARTIDO JUGABLE + ANIMACIÓN DE SALIDA Y SALUDO
        ========================================================== */
     const lineupView = document.getElementById('lineup-view');
     const matchView = document.getElementById('match-view');
@@ -1869,6 +1876,7 @@
     const matchTimerEl = document.getElementById('match-timer');
     const activeControlLabel = document.getElementById('active-control-label');
     const goalBanner = document.getElementById('goal-banner');
+    const skipIntroBtn = document.getElementById('skip-intro-btn');
 
     const canvas = document.getElementById('match-canvas');
     const c = canvas.getContext('2d');
@@ -1880,7 +1888,6 @@
     const GOAL_TOP = (H - GOAL_H) / 2;
     const GOAL_BOT = (H + GOAL_H) / 2;
 
-    // Entradas de teclado + joystick virtual
     const keysDown = {};
     const joyVector = { x: 0, y: 0 };
     let touchKickPressed = false;
@@ -1896,7 +1903,7 @@
       keysDown[e.key.toLowerCase()] = false;
     });
 
-    // Lógica del Joystick Virtual Táctil (Pointer Events para soporte multitouch)
+    // Joystick Virtual Táctil
     const joystickZone = document.getElementById('joystick-zone');
     const joystickKnob = document.getElementById('joystick-knob');
     const mobileKickBtn = document.getElementById('mobile-kick-btn');
@@ -1952,7 +1959,6 @@
       if (e.pointerId === joyPointerId) resetJoystick();
     });
 
-    // Botón táctil CHUTAR (funciona simultáneamente mientras mueves el joystick)
     mobileKickBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       SoundEngine.initOnInteraction();
@@ -1975,28 +1981,238 @@
     let lastTimestamp = 0;
     let goalFreezeTimer = 0;
 
+    // Estado de la Animación Inicial (Salida al campo + Saludos + Cartel TU EQUIPO y Alineación)
+    const introAnim = {
+      active: false,
+      timer: 0,
+      duration: 6.4,
+      salutePopPlayed: false
+    };
+
     const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 12 };
     let players = [];
 
     function createMatchEntities() {
       players = [
-        // EQUIPO IZQUIERDA: MORFOLOGÍA FC
-        { team: 'morfo', label: '', isGK: true, isCaptain: false, homeX: PAD + 22, homeY: H / 2, x: PAD + 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#1e293b', textCol: '#fff' },
-        { team: 'morfo', label: 'Sus', isGK: false, isCaptain: false, homeX: 210, homeY: 175, x: 210, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
-        { team: 'morfo', label: 'Adj', isGK: false, isCaptain: false, homeX: 210, homeY: 395, x: 210, y: 395, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
-        { team: 'morfo', label: 'Pre', isGK: false, isCaptain: false, homeX: 340, homeY: 150, x: 340, y: 150, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
-        { team: 'morfo', label: 'Adv', isGK: false, isCaptain: false, homeX: 340, homeY: 420, x: 340, y: 420, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111' },
-        { team: 'morfo', label: 'Vb', isGK: false, isCaptain: true, homeX: 410, homeY: H / 2, x: 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#f59e0b', textCol: '#111' },
+        // EQUIPO IZQUIERDA: MORFOLOGÍA FC (6 jugadores en el campo incluyendo portero)
+        { team: 'morfo', label: '', isGK: true, isCaptain: false, homeX: PAD + 22, homeY: H / 2, x: PAD + 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#1e293b', textCol: '#fff', lineSlot: 0 },
+        { team: 'morfo', label: 'Sus', isGK: false, isCaptain: false, homeX: 210, homeY: 175, x: 210, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111', lineSlot: 1 },
+        { team: 'morfo', label: 'Adj', isGK: false, isCaptain: false, homeX: 210, homeY: 395, x: 210, y: 395, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111', lineSlot: 2 },
+        { team: 'morfo', label: 'Pre', isGK: false, isCaptain: false, homeX: 340, homeY: 150, x: 340, y: 150, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111', lineSlot: 3 },
+        { team: 'morfo', label: 'Adv', isGK: false, isCaptain: false, homeX: 340, homeY: 420, x: 340, y: 420, vx: 0, vy: 0, r: 20, color: '#ffffff', textCol: '#111', lineSlot: 4 },
+        { team: 'morfo', label: 'Vb', isGK: false, isCaptain: true, homeX: 410, homeY: H / 2, x: 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#f59e0b', textCol: '#111', lineSlot: 5 },
 
-        // EQUIPO DERECHA: SINTAXIS CF
-        { team: 'sintaxis', label: '', isGK: true, isCaptain: false, homeX: W - PAD - 22, homeY: H / 2, x: W - PAD - 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#0f172a', textCol: '#fff' },
-        { team: 'sintaxis', label: 'CC', isGK: false, isCaptain: false, homeX: W - 260, homeY: 175, x: W - 260, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
-        { team: 'sintaxis', label: 'Pvo', isGK: false, isCaptain: false, homeX: W - 260, homeY: 395, x: W - 260, y: 395, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111' },
-        { team: 'sintaxis', label: 'Atri', isGK: false, isCaptain: true, homeX: W - 410, homeY: H / 2, x: W - 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#38bdf8', textCol: '#0f172a' }
+        // EQUIPO DERECHA: SINTAXIS CF (4 titulares activos)
+        { team: 'sintaxis', label: '', isGK: true, isCaptain: false, homeX: W - PAD - 22, homeY: H / 2, x: W - PAD - 22, y: H / 2, vx: 0, vy: 0, r: 19, color: '#0f172a', textCol: '#fff', lineSlot: 0 },
+        { team: 'sintaxis', label: 'CC', isGK: false, isCaptain: false, homeX: W - 260, homeY: 175, x: W - 260, y: 175, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111', lineSlot: 1 },
+        { team: 'sintaxis', label: 'Pvo', isGK: false, isCaptain: false, homeX: W - 260, homeY: 395, x: W - 260, y: 395, vx: 0, vy: 0, r: 20, color: '#fed7aa', textCol: '#111', lineSlot: 2 },
+        { team: 'sintaxis', label: 'Atri', isGK: false, isCaptain: true, homeX: W - 410, homeY: H / 2, x: W - 410, y: H / 2, vx: 0, vy: 0, r: 22, color: '#38bdf8', textCol: '#0f172a', lineSlot: 3 }
       ];
     }
 
-    // Coloca el balón en el centro y a los jugadores en formación de saque SIN tocar el marcador ni el tiempo
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function easeOutCubic(t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      return 1 - Math.pow(1 - clamped, 3);
+    }
+
+    function startIntroCeremony() {
+      introAnim.active = true;
+      introAnim.timer = 0;
+      introAnim.salutePopPlayed = false;
+      skipIntroBtn.classList.add('visible');
+
+      // Colocar inicialmente en el túnel superior central
+      players.forEach(p => {
+        p.x = W / 2 + (p.team === 'morfo' ? -24 : 24);
+        p.y = PAD - 12;
+      });
+    }
+
+    function finishIntroCeremony() {
+      if (!introAnim.active) return;
+      introAnim.active = false;
+      skipIntroBtn.classList.remove('visible');
+      resetBallToCenterKickoff(false);
+      SoundEngine.playWhistleShort();
+    }
+
+    function updateIntroCeremony(dt) {
+      introAnim.timer += dt;
+      const t = introAnim.timer;
+
+      // Posiciones de fila de saludo en el centro del campo
+      const morfoCount = 6;
+      const synCount = 4;
+
+      players.forEach(p => {
+        const tunnelX = W / 2 + (p.team === 'morfo' ? -26 : 26);
+        const tunnelY = PAD - 10;
+
+        // Fila vertical mirando al rival
+        const totalInTeam = p.team === 'morfo' ? morfoCount : synCount;
+        const spacing = 54;
+        const startY = H / 2 - ((totalInTeam - 1) * spacing) / 2;
+        const lineX = W / 2 + (p.team === 'morfo' ? -42 : 42);
+        const lineY = startY + p.lineSlot * spacing;
+
+        if (t < 1.5) {
+          // Fase 1 (0 - 1.5s): Salida desde el túnel hacia la fila central
+          const progress = easeOutCubic(t / 1.5);
+          p.x = lerp(tunnelX, lineX, progress);
+          p.y = lerp(tunnelY, lineY, progress);
+        } else if (t < 4.8) {
+          // Fase 2 (1.5 - 4.8s): Saludo mutuo (se acercan ligeramente a chocar manos y vuelven)
+          if (!introAnim.salutePopPlayed && t > 1.85) {
+            introAnim.salutePopPlayed = true;
+            SoundEngine.playPop();
+          }
+          const wave = Math.sin((t - 1.5) * Math.PI * 1.4);
+          const stepIn = Math.max(0, wave) * 14;
+          p.x = lineX + (p.team === 'morfo' ? stepIn : -stepIn);
+          p.y = lineY + Math.sin((t - 1.5) * 6 + p.lineSlot) * 2.5;
+        } else if (t < introAnim.duration) {
+          // Fase 3 (4.8 - 6.4s): Corren a ocupar sus posiciones tácticas en el campo
+          const progress = easeOutCubic((t - 4.8) / (introAnim.duration - 4.8));
+          p.x = lerp(lineX, p.homeX, progress);
+          p.y = lerp(lineY, p.homeY, progress);
+        }
+      });
+
+      if (t >= introAnim.duration) {
+        finishIntroCeremony();
+      }
+    }
+
+    function drawIntroOverlay() {
+      const t = introAnim.timer;
+      // Visible sobre todo durante el saludo y presentación (1.2s a 5.2s)
+      let alpha = 0;
+      if (t >= 1.1 && t < 1.6) alpha = (t - 1.1) / 0.5;
+      else if (t >= 1.6 && t <= 4.7) alpha = 1;
+      else if (t > 4.7 && t <= 5.3) alpha = 1 - (t - 4.7) / 0.6;
+
+      if (alpha <= 0.01) return;
+
+      const isMorfo = userTeam === 'morfo';
+      const teamTitle = isMorfo ? 'MORFOLOGÍA FC' : 'SINTAXIS CF';
+      const formationText = isMorfo ? 'ALINEACIÓN 4-4-1' : 'ALINEACIÓN 1ª EVALUACIÓN';
+      const accentCol = isMorfo ? '#f59e0b' : '#38bdf8';
+
+      // Lista de titulares de TU EQUIPO para el esquema visual
+      const lineupNodes = isMorfo
+        ? [
+            { code: 'POR', rx: 0.16, ry: 0.50, col: '#1e293b', txt: '#fff' },
+            { code: 'Det', rx: 0.34, ry: 0.20, col: '#fff', txt: '#111' },
+            { code: 'Sus', rx: 0.34, ry: 0.40, col: '#fed7aa', txt: '#111' },
+            { code: 'Pro', rx: 0.34, ry: 0.60, col: '#fff', txt: '#111' },
+            { code: 'Adj', rx: 0.34, ry: 0.80, col: '#fff', txt: '#111' },
+            { code: 'Vb (C)', rx: 0.58, ry: 0.20, col: '#f59e0b', txt: '#111' },
+            { code: 'Pre', rx: 0.58, ry: 0.40, col: '#fff', txt: '#111' },
+            { code: 'Con', rx: 0.58, ry: 0.60, col: '#fff', txt: '#111' },
+            { code: 'Adv', rx: 0.58, ry: 0.80, col: '#fff', txt: '#111' },
+            { code: 'Int', rx: 0.80, ry: 0.50, col: '#fff', txt: '#111' }
+          ]
+        : [
+            { code: 'POR', rx: 0.18, ry: 0.50, col: '#0f172a', txt: '#fff' },
+            { code: 'CC', rx: 0.48, ry: 0.24, col: '#fed7aa', txt: '#111' },
+            { code: 'Pvo Sj', rx: 0.48, ry: 0.76, col: '#fed7aa', txt: '#111' },
+            { code: 'Atri (C)', rx: 0.76, ry: 0.50, col: '#38bdf8', txt: '#0f172a' }
+          ];
+
+      c.save();
+      c.globalAlpha = alpha;
+
+      // Etiquetas de saludo junto a los jugadores en el centro (1.7s - 4.4s)
+      if (t >= 1.7 && t <= 4.4) {
+        c.font = '800 13px Segoe UI, sans-serif';
+        c.textAlign = 'center';
+        c.fillStyle = '#fef08a';
+        c.fillText('🤝 ¡Buen partido!', W / 2, H / 2 - 178);
+      }
+
+      // Tarjeta lateral "TU EQUIPO" + mini-esquema de alineación
+      const cardW = 290;
+      const cardH = 225;
+      const cardX = isMorfo ? 58 : W - cardW - 58;
+      const cardY = (H - cardH) / 2;
+
+      // Fondo tarjeta
+      c.fillStyle = 'rgba(9, 19, 6, 0.90)';
+      c.beginPath();
+      c.roundRect(cardX, cardY, cardW, cardH, 14);
+      c.fill();
+      c.lineWidth = 2.5;
+      c.strokeStyle = accentCol;
+      c.stroke();
+
+      // Etiqueta superior "TU EQUIPO"
+      c.fillStyle = accentCol;
+      c.beginPath();
+      c.roundRect(cardX + 16, cardY + 14, 108, 22, 6);
+      c.fill();
+
+      c.fillStyle = '#0f172a';
+      c.font = '900 11px Segoe UI, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('TU EQUIPO', cardX + 70, cardY + 25);
+
+      // Nombre del equipo y formación
+      c.fillStyle = '#ffffff';
+      c.font = '900 italic 19px Segoe UI, sans-serif';
+      c.textAlign = 'left';
+      c.fillText(teamTitle, cardX + 16, cardY + 54);
+
+      c.fillStyle = '#a3e635';
+      c.font = '700 11px Segoe UI, sans-serif';
+      c.fillText(formationText, cardX + 16, cardY + 72);
+
+      // Mini campo interior con la alineación
+      const mpX = cardX + 16;
+      const mpY = cardY + 84;
+      const mpW = cardW - 32;
+      const mpH = 124;
+
+      c.fillStyle = '#245415';
+      c.beginPath();
+      c.roundRect(mpX, mpY, mpW, mpH, 8);
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.55)';
+      c.lineWidth = 1.5;
+      c.stroke();
+
+      // Línea media del mini campo
+      c.beginPath();
+      c.moveTo(mpX + mpW / 2, mpY);
+      c.lineTo(mpX + mpW / 2, mpY + mpH);
+      c.stroke();
+
+      // Dibujar cada titular de TU EQUIPO en el mini campo
+      lineupNodes.forEach(n => {
+        const nx = mpX + n.rx * mpW;
+        const ny = mpY + n.ry * mpH;
+        c.beginPath();
+        c.arc(nx, ny, 12.5, 0, Math.PI * 2);
+        c.fillStyle = n.col;
+        c.fill();
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        c.fillStyle = n.txt;
+        c.font = '800 8.5px Segoe UI, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(n.code, nx, ny + 0.5);
+      });
+
+      c.restore();
+    }
+
     function resetBallToCenterKickoff(withWhistle = false) {
       ball.x = W / 2;
       ball.y = H / 2;
@@ -2030,15 +2246,20 @@
       matchSeconds = 0;
       goalFreezeTimer = 0;
       scoreDisplay.textContent = '0 - 0';
+      matchTimerEl.textContent = '00:00';
       activeControlLabel.textContent = chosenTeam === 'morfo'
         ? 'Capitán Verbo (Vb) — Morfología FC'
         : 'Capitán Atributo (Atri) — Sintaxis CF';
 
       createMatchEntities();
-      resetBallToCenterKickoff(false);
+      ball.x = W / 2;
+      ball.y = H / 2;
+      ball.vx = 0;
+      ball.vy = 0;
+
       teamSelectOverlay.classList.add('hidden');
       SoundEngine.initOnInteraction();
-      SoundEngine.playWhistleShort();
+      startIntroCeremony();
 
       if (!gameLoopId) {
         lastTimestamp = performance.now();
@@ -2066,6 +2287,12 @@
     function updatePhysics(dt) {
       if (!userTeam) return;
 
+      // Si estamos en la animación inicial de salida y saludo
+      if (introAnim.active) {
+        updateIntroCeremony(dt);
+        return;
+      }
+
       if (goalFreezeTimer > 0) {
         goalFreezeTimer -= dt;
         return;
@@ -2076,7 +2303,7 @@
       const secs = String(Math.floor(matchSeconds % 60)).padStart(2, '0');
       matchTimerEl.textContent = `${mins}:${secs}`;
 
-      // 1. Movimiento del Capitán (combina teclado WASD + joystick táctil)
+      // 1. Movimiento del Capitán (teclado WASD + joystick táctil)
       const captain = players.find(p => p.team === userTeam && p.isCaptain);
       if (captain) {
         let ix = joyVector.x;
@@ -2189,7 +2416,7 @@
         }
       }
 
-      // 4. Colisión Jugadores <-> Balón + Chute fuerte (Espacio o Botón táctil)
+      // 4. Colisión Jugadores <-> Balón + Chute fuerte
       const isKickInputActive = Boolean(keysDown[' '] || touchKickPressed);
 
       players.forEach(p => {
@@ -2227,6 +2454,13 @@
         c.fillRect(PAD + i * stripeW, PAD, stripeW, H - PAD * 2);
       }
 
+      // Bocamanga del túnel de vestuarios en la banda superior central
+      c.fillStyle = '#0f172a';
+      c.fillRect(W / 2 - 44, 8, 88, PAD - 8);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      c.lineWidth = 2;
+      c.strokeRect(W / 2 - 44, 8, 88, PAD - 8);
+
       c.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       c.lineWidth = 3;
       c.strokeRect(PAD, PAD, W - PAD * 2, H - PAD * 2);
@@ -2240,7 +2474,6 @@
       c.arc(W / 2, H / 2, 72, 0, Math.PI * 2);
       c.stroke();
 
-      // Punto central
       c.beginPath();
       c.arc(W / 2, H / 2, 5, 0, Math.PI * 2);
       c.fillStyle = '#ffffff';
@@ -2275,6 +2508,16 @@
           c.stroke();
         }
 
+        // Onda de saludo entre jugadores durante la fase 2 de la intro
+        if (introAnim.active && introAnim.timer >= 1.6 && introAnim.timer <= 4.6) {
+          const pulse = ((introAnim.timer * 2) % 1);
+          c.beginPath();
+          c.arc(p.x, p.y, p.r + 4 + pulse * 10, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(250, 204, 21, ${(1 - pulse) * 0.45})`;
+          c.lineWidth = 2;
+          c.stroke();
+        }
+
         c.beginPath();
         c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         c.fillStyle = p.color;
@@ -2300,6 +2543,7 @@
         }
       });
 
+      // Balón de fútbol
       c.beginPath();
       c.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
       c.fillStyle = '#ffffff';
@@ -2312,6 +2556,11 @@
       c.arc(ball.x, ball.y, ball.r * 0.42, 0, Math.PI * 2);
       c.fillStyle = '#1e293b';
       c.fill();
+
+      // Cartel "TU EQUIPO" + Alineación durante la animación inicial
+      if (introAnim.active) {
+        drawIntroOverlay();
+      }
     }
 
     function gameLoop(timestamp) {
@@ -2333,6 +2582,8 @@
       lineupView.classList.add('hidden');
       matchView.classList.add('active');
       teamSelectOverlay.classList.remove('hidden');
+      skipIntroBtn.classList.remove('visible');
+      introAnim.active = false;
       createMatchEntities();
       c.clearRect(0, 0, W, H);
       drawPitch();
@@ -2343,20 +2594,29 @@
       SoundEngine.playPop();
       matchView.classList.remove('active');
       lineupView.classList.remove('hidden');
+      skipIntroBtn.classList.remove('visible');
+      introAnim.active = false;
       userTeam = null;
       resetJoystick();
     });
 
-    // Botón "Sacar de centro": devuelve balón y jugadores al centro sin reiniciar goles ni tiempo
     resetBallBtn.addEventListener('click', () => {
       SoundEngine.initOnInteraction();
       if (!userTeam) return;
+      if (introAnim.active) finishIntroCeremony();
       resetBallToCenterKickoff(true);
+    });
+
+    skipIntroBtn.addEventListener('click', () => {
+      SoundEngine.initOnInteraction();
+      finishIntroCeremony();
     });
 
     changeTeamBtn.addEventListener('click', () => {
       SoundEngine.playPop();
       userTeam = null;
+      introAnim.active = false;
+      skipIntroBtn.classList.remove('visible');
       resetJoystick();
       teamSelectOverlay.classList.remove('hidden');
     });
