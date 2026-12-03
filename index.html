@@ -25,6 +25,12 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      /* Bloqueo total de selección de texto y menús táctiles */
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     body {
@@ -418,7 +424,8 @@
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
       z-index: 5;
-      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
     }
 
     .player-node:hover {
@@ -736,6 +743,9 @@
     buttons.forEach(btn => {
       btn.addEventListener('click', () => renderPlayer(btn.dataset.key));
     });
+
+    // Evita selección al hacer doble clic rápido en cualquier zona
+    document.addEventListener('selectstart', (e) => e.preventDefault());
   </script>
 </body>
 </html>
