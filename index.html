@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alineaciones: Morfología FC (4-4-1)</title>
+  <style>
+    :root {
+      --pitch-dark: #235314;
+      --pitch-light: #2d661a;
+      --line-white: rgba(255, 255, 255, 0.9);
+      --badge-olive: #68832c;
+      --captain-yellow: #facc15;
+      --player-orange: #f59e0b;
+      --player-peach: #fed7aa;
+      --panel-bg: #12240d;
+      --card-bg: #193112;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #a3e635;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0d1a09;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .board-container {
+      width: 100%;
+      max-width: 1120px;
+      background: radial-gradient(circle at 30% 40%, #377822 0%, #245415 65%, #1a3f0e 100%);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 2rem;
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Textura sutil de césped */
+    .board-container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 28px,
+        transparent 28px,
+        transparent 56px
+      );
+      pointer-events: none;
+    }
+
+    /* Columna izquierda: Cabecera y Panel Táctico */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1;
+      gap: 1.5rem;
+    }
+
+    .header-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .tag-pill {
+      background-color: var(--badge-olive);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 1.4rem;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 3.5vw, 2.85rem);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      line-height: 1.05;
+    }
+
+    .formation-pill {
+      background-color: var(--badge-olive);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.3rem 2.2rem;
+      letter-spacing: 0.12em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Tarjeta de información del jugador */
+    .info-card {
+      background: rgba(13, 27, 9, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 1.6rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      gap: 0.75rem;
+    }
+
+    .player-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mini-jersey {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .mini-jersey.is-verb {
+      background: var(--player-orange);
+      color: #111827;
+    }
+
+    .mini-jersey.is-noun {
+      background: var(--player-peach);
+      color: #111827;
+    }
+
+    .category-name {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .captain-badge {
+      background: var(--captain-yellow);
+      color: #111827;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .trait-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .trait-variable {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .trait-invariable {
+      background: rgba(244, 114, 182, 0.18);
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.35);
+    }
+
+    .trait-meaning {
+      background: rgba(163, 230, 53, 0.16);
+      color: #bef264;
+      border: 1px solid rgba(163, 230, 53, 0.35);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .characteristics-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .characteristics-list li {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .characteristics-list li::before {
+      content: "▸";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .characteristics-list strong {
+      color: #ffffff;
+    }
+
+    .example-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid var(--accent);
+      padding: 0.9rem 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .example-sentence {
+      font-size: 1rem;
+      color: #ffffff;
+      margin-bottom: 0.3rem;
+    }
+
+    .example-sentence mark {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0.08rem 0.38rem;
+      border-radius: 4px;
+    }
+
+    .example-note {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .helper-hint {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.75);
+      text-align: center;
+      margin-top: 0.75rem;
+    }
+
+    /* Columna derecha: Campo de Fútbol */
+    .pitch-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .pitch {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 3 / 4.15;
+      border: 3.5px solid var(--line-white);
+      background: rgba(28, 72, 16, 0.35);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Línea de medio campo */
+    .halfway-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: var(--line-white);
+      transform: translateY(-50%);
+    }
+
+    /* Círculo central */
+    .center-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 31%;
+      aspect-ratio: 1 / 1;
+      border: 3.5px solid var(--line-white);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Área superior */
+    .penalty-box-top {
+      position: absolute;
+      top: -3.5px;
+      left: 50%;
+      width: 62%;
+      height: 17.5%;
+      border: 3.5px solid var(--line-white);
+      transform: translateX(-50%);
+    }
+
+    .goal-box-top {
+      position: absolute;
+      top: -3.5px;
+      left: 50%;
+      width: 34%;
+      height: 7.5%;
+      border: 3.5px solid var(--line-white);
+      transform: translateX(-50%);
+    }
+
+    .penalty-arc-top {
+      position: absolute;
+      top: 17.2%;
+      left: 50%;
+      width: 26%;
+      height: 6.5%;
+      border-bottom: 3.5px dashed var(--line-white);
+      border-left: 3.5px dashed transparent;
+      border-right: 3.5px dashed transparent;
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      transform: translateX(-50%);
+    }
+
+    /* Área inferior */
+    .penalty-box-bottom {
+      position: absolute;
+      bottom: -3.5px;
+      left: 50%;
+      width: 62%;
+      height: 17.5%;
+      border: 3.5px solid var(--line-white);
+      transform: translateX(-50%);
+    }
+
+    .goal-box-bottom {
+      position: absolute;
+      bottom: -3.5px;
+      left: 50%;
+      width: 34%;
+      height: 7.5%;
+      border: 3.5px solid var(--line-white);
+      transform: translateX(-50%);
+    }
+
+    .penalty-arc-bottom {
+      position: absolute;
+      bottom: 17.2%;
+      left: 50%;
+      width: 26%;
+      height: 6.5%;
+      border-top: 3.5px dashed var(--line-white);
+      border-left: 3.5px dashed transparent;
+      border-right: 3.5px dashed transparent;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      transform: translateX(-50%);
+    }
+
+    /* Botones de jugadores */
+    .player-node {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #1f2937;
+      border: 3px solid transparent;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      z-index: 5;
+      user-select: none;
+    }
+
+    .player-node:hover {
+      transform: translate(-50%, -50%) scale(1.13);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .player-node.active {
+      transform: translate(-50%, -50%) scale(1.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 5px rgba(163, 230, 53, 0.35), 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .player-node.verb-node {
+      background: var(--player-orange);
+      color: #1f2937;
+    }
+
+    .player-node.noun-node {
+      background: var(--player-peach);
+      color: #1f2937;
+    }
+
+    /* Brazalete de capitán en Vb */
+    .armband {
+      position: absolute;
+      top: -14px;
+      left: -4px;
+      background: var(--captain-yellow);
+      color: #111827;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 3px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    /* Posiciones tácticas exactas según la imagen (4-4-1) */
+    #pos-Int { top: 41%; left: 52%; }
+    #pos-Vb  { top: 48%; left: 10%; }
+    #pos-Adv { top: 48%; left: 91%; }
+    #pos-Pre { top: 55%; left: 34%; }
+    #pos-Con { top: 55%; left: 66%; }
+    #pos-Det { top: 75%; left: 16%; }
+    #pos-Sus { top: 76%; left: 39%; }
+    #pos-Pro { top: 76%; left: 62%; }
+    #pos-Adj { top: 75%; left: 86%; }
+
+    @media (max-width: 880px) {
+      .board-container {
+        grid-template-columns: 1fr;
+        padding: 1.5rem;
+      }
+
+      .pitch {
+        max-width: 360px;
+      }
+
+      .player-node {
+        width: 48px;
+        height: 48px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="board-container">
+    <!-- Columna izquierda: Título y Ficha Táctica -->
+    <section class="left-column">
+      <header class="header-block">
+        <span class="tag-pill">Alineaciones</span>
+        <h1 class="main-title">MORFOLOGÍA FC</h1>
+        <span class="formation-pill">4-4-1</span>
+      </header>
+
+      <article class="info-card" id="info-card" aria-live="polite">
+        <div>
+          <div class="card-header">
+            <div class="player-title-group">
+              <div class="mini-jersey is-verb" id="card-jersey">Vb</div>
+              <h2 class="category-name" id="card-name">Verbo</h2>
+            </div>
+            <span class="captain-badge" id="card-captain">Capitán del equipo</span>
+          </div>
+
+          <div class="badges-row" id="card-badges">
+            <span class="trait-badge trait-variable">Palabra Variable</span>
+            <span class="trait-badge trait-meaning">Significado Léxico</span>
+          </div>
+
+          <p class="section-label">Características morfológicas</p>
+          <ul class="characteristics-list" id="card-traits">
+            <li>Expresa <strong>acciones, estados o procesos</strong> situados en el tiempo.</li>
+            <li>Varía en <strong>persona, número, tiempo, modo y conjugación</strong> mediante desinencias flexivas.</li>
+            <li>Es el <strong>núcleo del predicado (NV)</strong>; sin él no hay oración.</li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="section-label">Ejemplo en juego</p>
+          <div class="example-box">
+            <p class="example-sentence" id="card-example">El delantero <mark>marcó</mark> un golazo por la escuadra.</p>
+            <p class="example-note" id="card-note">«Marcó»: 3.ª pers. singular, pretérito perfecto simple, modo indicativo (1.ª conjugación).</p>
+          </div>
+          <p class="helper-hint">Haz clic en cualquier jugador del campo para ver su ficha</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Columna derecha: Pizarra / Campo -->
+    <section class="pitch-wrapper">
+      <div class="pitch" role="region" aria-label="Campo táctico de Morfología FC">
+        <div class="penalty-box-top"></div>
+        <div class="goal-box-top"></div>
+        <div class="penalty-arc-top"></div>
+
+        <div class="halfway-line"></div>
+        <div class="center-circle"></div>
+
+        <div class="penalty-arc-bottom"></div>
+        <div class="penalty-box-bottom"></div>
+        <div class="goal-box-bottom"></div>
+
+        <!-- 9 Jugadores de Morfología -->
+        <button class="player-node" id="pos-Int" data-key="Int" title="Interjección">Int</button>
+        <button class="player-node verb-node active" id="pos-Vb" data-key="Vb" title="Verbo (Capitán)">
+          <span class="armband">C</span>Vb
+        </button>
+        <button class="player-node" id="pos-Adv" data-key="Adv" title="Adverbio">Adv</button>
+        <button class="player-node" id="pos-Pre" data-key="Pre" title="Preposición">Pre</button>
+        <button class="player-node" id="pos-Con" data-key="Con" title="Conjunción">Con</button>
+        <button class="player-node" id="pos-Det" data-key="Det" title="Determinante">Det</button>
+        <button class="player-node noun-node" id="pos-Sus" data-key="Sus" title="Sustantivo">Sus</button>
+        <button class="player-node" id="pos-Pro" data-key="Pro" title="Pronombre">Pro</button>
+        <button class="player-node" id="pos-Adj" data-key="Adj" title="Adjetivo">Adj</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const morphologyData = {
+      Vb: {
+        code: "Vb",
+        name: "Verbo",
+        captain: true,
+        styleClass: "is-verb",
+        variable: true,
+        meaning: "Significado Léxico",
+        traits: [
+          "Expresa <strong>acciones, estados o procesos</strong> situados en el tiempo.",
+          "Cambia su forma según <strong>persona, número, tiempo, modo y conjugación</strong>.",
+          "Funciona siempre como <strong>núcleo del predicado (NV)</strong>."
+        ],
+        exampleHTML: "El delantero <mark>marcó</mark> un golazo por la escuadra.",
+        note: "«Marcó»: 3.ª pers. singular, pretérito perfecto simple, modo indicativo (1.ª conjugación)."
+      },
+      Sus: {
+        code: "Sus",
+        name: "Sustantivo (Nombre)",
+        captain: false,
+        styleClass: "is-noun",
+        variable: true,
+        meaning: "Significado Léxico",
+        traits: [
+          "Designa <strong>personas, animales, objetos, ideas o sentimientos</strong>.",
+          "Admite morfemas flexivos de <strong>género y número</strong>.",
+          "Se clasifica en <strong>común / propio</strong> (y concreto/abstracto, individual/colectivo) y actúa como <strong>núcleo del Sintagma Nominal</strong>."
+        ],
+        exampleHTML: "La <mark>afición</mark> celebró la victoria en el <mark>estadio</mark>.",
+        note: "«Afición» y «estadio» son sustantivos comunes que funcionan como núcleos de sus respectivos sintagmas nominales."
+      },
+      Adj: {
+        code: "Adj",
+        name: "Adjetivo",
+        captain: false,
+        styleClass: "",
+        variable: true,
+        meaning: "Significado Léxico",
+        traits: [
+          "Expresa <strong>cualidades o propiedades</strong> del sustantivo al que acompaña.",
+          "Concuerda en <strong>género y número</strong> con el sustantivo y presenta grados.",
+          "Puede ser <strong>especificativo</strong> (restringe el significado) o <strong>explicativo</strong> (destaca una cualidad), y funciona como adyacente, atributo o predicativo."
+        ],
+        exampleHTML: "El jugador <mark>rápido</mark> superó a la defensa <mark>rival</mark>.",
+        note: "«Rápido» y «rival» concuerdan en género y número con los sustantivos «jugador» y «defensa»."
+      },
+      Det: {
+        code: "Det",
+        name: "Determinante",
+        captain: false,
+        styleClass: "",
+        variable: true,
+        meaning: "Significado Gramatical",
+        traits: [
+          "Acompaña y presenta al sustantivo concretando su significado.",
+          "Concuerda en <strong>género y número</strong> con el sustantivo.",
+          "Tipos: <strong>artículos</strong> (det./indet.) y <strong>adjetivos determinativos</strong> (demostrativos, posesivos, numerales, indefinidos, interrogativos, exclamativos y relativos)."
+        ],
+        exampleHTML: "<mark>Aquellos</mark> <mark>tres</mark> futbolistas entrenan en <mark>nuestro</mark> campo.",
+        note: "«Aquellos» (demostrativo), «tres» (numeral cardinal) y «nuestro» (posesivo) preceden y determinan a un sustantivo."
+      },
+      Pro: {
+        code: "Pro",
+        name: "Pronombre",
+        captain: false,
+        styleClass: "",
+        variable: true,
+        meaning: "Significado Gramatical",
+        traits: [
+          "<strong>Sustituye al sustantivo</strong> o a todo un sintagma nominal (nunca lo acompaña).",
+          "Varía en <strong>género, número y persona</strong>.",
+          "Tipos: <strong>personales</strong> (yo, me, nos...), <strong>demostrativos</strong> (esto, eso, aquello...), <strong>posesivos</strong> (mío, tuyo...), numerales, indefinidos, interrogativos y relativos."
+        ],
+        exampleHTML: "<mark>Nosotros</mark> pasamos el balón, pero <mark>ellos</mark> <mark>lo</mark> interceptaron.",
+        note: "«Nosotros», «ellos» y «lo» son pronombres personales que sustituyen a los jugadores y al balón."
+      },
+      Adv: {
+        code: "Adv",
+        name: "Adverbio",
+        captain: false,
+        styleClass: "",
+        variable: false,
+        meaning: "Significado Gramatical",
+        traits: [
+          "Es una palabra <strong>invariable</strong>: no tiene género ni número.",
+          "Expresa circunstancias de <strong>lugar, tiempo, modo, cantidad, afirmación, negación o duda</strong>.",
+          "Complementa a un verbo (CC), a un adjetivo o a otro adverbio."
+        ],
+        exampleHTML: "El equipo jugó <mark>estupendamente</mark> <mark>ayer</mark>.",
+        note: "«Estupendamente» (modo) y «ayer» (tiempo) no admiten plural ni femenino."
+      },
+      Pre: {
+        code: "Pre",
+        name: "Preposición",
+        captain: false,
+        styleClass: "",
+        variable: false,
+        meaning: "Significado Gramatical",
+        traits: [
+          "Es una palabra <strong>invariable</strong> que funciona como <strong>enlace (E)</strong>.",
+          "Relaciona palabras o sintagmas subordinando un término a otro (introduce el Sintagma Preposicional).",
+          "Lista: <em>a, ante, bajo, cabe, con, contra, de, desde, durante, en, entre, hacia, hasta, mediante, para, por, según, sin, so, sobre, tras, versus, vía</em>."
+        ],
+        exampleHTML: "Corrió <mark>hacia</mark> la portería <mark>sin</mark> oposición.",
+        note: "«Hacia» y «sin» funcionan como enlaces dentro de sus respectivos sintagmas preposicionales."
+      },
+      Con: {
+        code: "Con",
+        name: "Conjunción",
+        captain: false,
+        styleClass: "",
+        variable: false,
+        meaning: "Significado Gramatical",
+        traits: [
+          "Es una palabra <strong>invariable</strong> que funciona como <strong>nexo (Nx)</strong>.",
+          "Une palabras, sintagmas u oraciones sin introducir un sintagma preposicional.",
+          "Pueden ser <strong>coordinantes</strong> (<em>y, e, ni, o, u, pero, sino</em>) o <strong>subordinantes</strong> (<em>que, porque, aunque, si...</em>)."
+        ],
+        exampleHTML: "Chutó con fuerza, <mark>pero</mark> el portero <mark>y</mark> el poste evitaron el gol.",
+        note: "«Pero» (adversativa) y «y» (copulativa) actúan como nexos invariables."
+      },
+      Int: {
+        code: "Int",
+        name: "Interjección",
+        captain: false,
+        styleClass: "",
+        variable: false,
+        meaning: "Significado Gramatical",
+        traits: [
+          "Es una palabra <strong>invariable</strong> que suele escribirse entre signos de exclamación.",
+          "Expresa <strong>emociones, sentimientos, impresiones</strong> o sirve para saludar y llamar la atención.",
+          "Por sí sola forma un <strong>enunciado no oracional (frase)</strong>."
+        ],
+        exampleHTML: "<mark>¡Gol!</mark> <mark>¡Qué emoción</mark> en el último minuto!",
+        note: "«¡Gol!» y «¡Ey!» / «¡Hola!» funcionan de manera independiente sin verbo."
+      }
+    };
+
+    const buttons = document.querySelectorAll('.player-node');
+    const cardJersey = document.getElementById('card-jersey');
+    const cardName = document.getElementById('card-name');
+    const cardCaptain = document.getElementById('card-captain');
+    const cardBadges = document.getElementById('card-badges');
+    const cardTraits = document.getElementById('card-traits');
+    const cardExample = document.getElementById('card-example');
+    const cardNote = document.getElementById('card-note');
+
+    function renderPlayer(key) {
+      const data = morphologyData[key];
+      if (!data) return;
+
+      buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.key === key));
+
+      cardJersey.textContent = data.code;
+      cardJersey.className = 'mini-jersey ' + data.styleClass;
+      cardName.textContent = data.name;
+      cardCaptain.style.display = data.captain ? 'inline-block' : 'none';
+
+      const varClass = data.variable ? 'trait-variable' : 'trait-invariable';
+      const varLabel = data.variable ? 'Palabra Variable' : 'Palabra Invariable';
+
+      cardBadges.innerHTML = `
+        <span class="trait-badge ${varClass}">${varLabel}</span>
+        <span class="trait-badge trait-meaning">${data.meaning}</span>
+      `;
+
+      cardTraits.innerHTML = data.traits.map(t => `<li>${t}</li>`).join('');
+      cardExample.innerHTML = data.exampleHTML;
+      cardNote.textContent = data.note;
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => renderPlayer(btn.dataset.key));
+    });
+  </script>
+</body>
+</html>
