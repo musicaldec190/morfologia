@@ -25,7 +25,6 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      /* Bloqueo total de selección de texto y menús táctiles */
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
@@ -58,7 +57,6 @@
       overflow: hidden;
     }
 
-    /* Textura sutil de césped */
     .board-container::before {
       content: "";
       position: absolute;
@@ -71,6 +69,217 @@
         transparent 56px
       );
       pointer-events: none;
+    }
+
+    /* Botón de Ruedita de Ajustes */
+    .settings-trigger {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(13, 27, 9, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .settings-trigger:hover {
+      background: rgba(25, 49, 18, 0.95);
+      border-color: var(--accent);
+      transform: rotate(35deg) scale(1.06);
+    }
+
+    .settings-trigger.open {
+      border-color: var(--accent);
+      transform: rotate(90deg);
+    }
+
+    .settings-trigger svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Panel Desplegable de Sonido */
+    .settings-popover {
+      position: absolute;
+      top: 4.3rem;
+      right: 1.2rem;
+      width: 295px;
+      background: rgba(11, 22, 8, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(163, 230, 53, 0.4);
+      border-radius: 14px;
+      padding: 1.15rem;
+      z-index: 29;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    .settings-popover.visible {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .popover-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .audio-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    /* Interruptor Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.25s;
+      border-radius: 24px;
+    }
+
+    .slider-toggle::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-toggle {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider-toggle::before {
+      transform: translateX(20px);
+      background-color: #0f172a;
+    }
+
+    /* Barra de volumen */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+    }
+
+    .volume-value {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .test-pop-btn {
+      background: rgba(163, 230, 53, 0.14);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      color: #bef264;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .test-pop-btn:hover {
+      background: rgba(163, 230, 53, 0.25);
     }
 
     /* Columna izquierda: Cabecera y Panel Táctico */
@@ -314,7 +523,6 @@
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.25);
     }
 
-    /* Línea de medio campo */
     .halfway-line {
       position: absolute;
       top: 50%;
@@ -325,7 +533,6 @@
       transform: translateY(-50%);
     }
 
-    /* Círculo central */
     .center-circle {
       position: absolute;
       top: 50%;
@@ -337,7 +544,6 @@
       transform: translate(-50%, -50%);
     }
 
-    /* Área superior */
     .penalty-box-top {
       position: absolute;
       top: -3.5px;
@@ -371,7 +577,6 @@
       transform: translateX(-50%);
     }
 
-    /* Área inferior */
     .penalty-box-bottom {
       position: absolute;
       bottom: -3.5px;
@@ -433,6 +638,10 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
     }
 
+    .player-node:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
     .player-node.active {
       transform: translate(-50%, -50%) scale(1.16);
       border-color: var(--accent);
@@ -449,7 +658,6 @@
       color: #1f2937;
     }
 
-    /* Brazalete de capitán en Vb */
     .armband {
       position: absolute;
       top: -14px;
@@ -464,7 +672,7 @@
       pointer-events: none;
     }
 
-    /* Posiciones tácticas exactas según la imagen (4-4-1) */
+    /* Posiciones tácticas exactas (4-4-1) */
     #pos-Int { top: 41%; left: 52%; }
     #pos-Vb  { top: 48%; left: 10%; }
     #pos-Adv { top: 48%; left: 91%; }
@@ -479,6 +687,7 @@
       .board-container {
         grid-template-columns: 1fr;
         padding: 1.5rem;
+        padding-top: 3.6rem;
       }
 
       .pitch {
@@ -496,6 +705,53 @@
 <body>
 
   <main class="board-container">
+    <!-- Botón Ruedita de Ajustes -->
+    <button class="settings-trigger" id="settings-btn" title="Ajustes de sonido" aria-label="Ajustes de sonido" aria-expanded="false">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <!-- Panel de Ajustes de Sonido -->
+    <div class="settings-popover" id="settings-panel" role="dialog" aria-label="Configuración de audio">
+      <div class="popover-title">
+        <span>Ajustes de Sonido</span>
+        <span style="font-size: 0.72rem; opacity: 0.8;">Estadio & SFX</span>
+      </div>
+
+      <!-- Control Efectos (Pop) -->
+      <div class="audio-control-group">
+        <div class="control-row">
+          <span>Efectos (¡Pop!)</span>
+          <label class="switch">
+            <input type="checkbox" id="sfx-toggle" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        <div class="volume-row">
+          <input type="range" class="volume-slider" id="sfx-volume" min="0" max="100" value="80">
+          <span class="volume-value" id="sfx-vol-label">80%</span>
+        </div>
+        <button type="button" class="test-pop-btn" id="test-pop-btn">Probar sonido «¡Pop!»</button>
+      </div>
+
+      <!-- Control Ambiente de Partido -->
+      <div class="audio-control-group">
+        <div class="control-row">
+          <span>Ambiente de partido</span>
+          <label class="switch">
+            <input type="checkbox" id="ambient-toggle" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        <div class="volume-row">
+          <input type="range" class="volume-slider" id="ambient-volume" min="0" max="100" value="45">
+          <span class="volume-value" id="ambient-vol-label">45%</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Columna izquierda: Título y Ficha Táctica -->
     <section class="left-column">
       <header class="header-block">
@@ -569,6 +825,224 @@
   </main>
 
   <script>
+    /* ==========================================================
+       MOTOR DE AUDIO SINTÉTICO (Web Audio API - Sin archivos externos)
+       ========================================================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let ambientStarted = false;
+      let ambientGain = null;
+      let sfxEnabled = true;
+      let ambientEnabled = true;
+      let sfxVol = 0.80;
+      let ambientVol = 0.45;
+      let cheerTimer = null;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      // Sonido "¡Pop!" burbujeante al pulsar un jugador
+      function playPop() {
+        if (!sfxEnabled || sfxVol <= 0) return;
+        ensureContext();
+        const now = ctx.currentTime;
+
+        // Oscilador principal de "Pop" (subida rápida de tono como burbuja)
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.11);
+
+        const peak = 0.42 * sfxVol;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+
+        // Pequeño chasquido agudo inicial para darle cuerpo al "¡Pop!"
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(1150, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(420, now + 0.03);
+
+        clickGain.gain.setValueAtTime(0.18 * sfxVol, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.04);
+      }
+
+      // Silbato lejano ocasional del árbitro dentro del ambiente
+      function triggerDistantWhistle() {
+        if (!ctx || !ambientEnabled || ambientVol <= 0) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        // Trino característico de silbato de árbitro (pea whistle)
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2820, now);
+        osc.frequency.linearRampToValueAtTime(2760, now + 0.42);
+
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(36, now);
+        lfoGain.gain.setValueAtTime(55, now);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2800, now);
+        filter.Q.setValueAtTime(3.5, now);
+
+        const vol = 0.045 * ambientVol;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+        gain.gain.setValueAtTime(vol * 0.9, now + 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.48);
+        lfo.stop(now + 0.48);
+      }
+
+      // Ambiente continuo de estadio de fútbol (grada + oleadas + silbatos)
+      function startAmbient() {
+        ensureContext();
+        if (ambientStarted) {
+          updateAmbientVolume();
+          return;
+        }
+        ambientStarted = true;
+
+        // Buffer de ruido rosa de 5 segundos en bucle para el murmullo de grada
+        const bufferSize = ctx.sampleRate * 5;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+          b6 = white * 0.115926;
+        }
+
+        const crowdSource = ctx.createBufferSource();
+        crowdSource.buffer = noiseBuffer;
+        crowdSource.loop = true;
+
+        // Filtro paso banda cálido para simular estadio abierto
+        const crowdFilter = ctx.createBiquadFilter();
+        crowdFilter.type = 'bandpass';
+        crowdFilter.frequency.setValueAtTime(420, ctx.currentTime);
+        crowdFilter.Q.setValueAtTime(0.65, ctx.currentTime);
+
+        // Modulación lenta (oleadas de cánticos y murmullo de público)
+        const swellLfo = ctx.createOscillator();
+        const swellGain = ctx.createGain();
+        const swellBase = ctx.createGain();
+
+        swellLfo.type = 'sine';
+        swellLfo.frequency.setValueAtTime(0.14, ctx.currentTime); // Una oleada cada ~7s
+        swellGain.gain.setValueAtTime(0.22, ctx.currentTime);
+        swellBase.gain.setValueAtTime(0.78, ctx.currentTime);
+
+        ambientGain = ctx.createGain();
+        ambientGain.gain.setValueAtTime(ambientEnabled ? ambientVol * 0.42 : 0.0001, ctx.currentTime);
+
+        swellLfo.connect(swellGain);
+        swellGain.connect(swellBase.gain);
+
+        crowdSource.connect(crowdFilter);
+        crowdFilter.connect(swellBase);
+        swellBase.connect(ambientGain);
+        ambientGain.connect(ctx.destination);
+
+        crowdSource.start();
+        swellLfo.start();
+
+        // Programar silbatos lejanos aleatorios cada 14-24 segundos
+        const scheduleWhistle = () => {
+          const nextDelay = 14000 + Math.random() * 10000;
+          cheerTimer = setTimeout(() => {
+            triggerDistantWhistle();
+            scheduleWhistle();
+          }, nextDelay);
+        };
+        setTimeout(triggerDistantWhistle, 3500);
+        scheduleWhistle();
+      }
+
+      function updateAmbientVolume() {
+        if (!ctx || !ambientGain) return;
+        const target = ambientEnabled ? Math.max(0.0001, ambientVol * 0.42) : 0.0001;
+        ambientGain.gain.setTargetAtTime(target, ctx.currentTime, 0.15);
+      }
+
+      return {
+        initOnInteraction() {
+          startAmbient();
+        },
+        playPop,
+        setSfxEnabled(val) {
+          sfxEnabled = val;
+        },
+        setSfxVolume(val) {
+          sfxVol = val / 100;
+        },
+        setAmbientEnabled(val) {
+          ambientEnabled = val;
+          if (val && !ambientStarted) {
+            startAmbient();
+          } else {
+            updateAmbientVolume();
+          }
+        },
+        setAmbientVolume(val) {
+          ambientVol = val / 100;
+          if (!ambientStarted && ambientEnabled) {
+            startAmbient();
+          } else {
+            updateAmbientVolume();
+          }
+        }
+      };
+    })();
+
+    /* ==========================================================
+       DATOS MORFOLÓGICOS DE LOS 9 JUGADORES
+       ========================================================== */
     const morphologyData = {
       Vb: {
         code: "Vb",
@@ -707,6 +1181,9 @@
       }
     };
 
+    /* ==========================================================
+       INTERFAZ Y EVENTOS
+       ========================================================== */
     const buttons = document.querySelectorAll('.player-node');
     const cardJersey = document.getElementById('card-jersey');
     const cardName = document.getElementById('card-name');
@@ -740,11 +1217,78 @@
       cardNote.textContent = data.note;
     }
 
+    // Arrancar sonido ambiente en la primera interacción del usuario con la web
+    const unlockAudio = () => {
+      SoundEngine.initOnInteraction();
+      document.removeEventListener('pointerdown', unlockAudio);
+    };
+    document.addEventListener('pointerdown', unlockAudio);
+
+    // Clic en jugadores: cambia ficha + suena "¡Pop!"
     buttons.forEach(btn => {
-      btn.addEventListener('click', () => renderPlayer(btn.dataset.key));
+      btn.addEventListener('click', () => {
+        SoundEngine.initOnInteraction();
+        SoundEngine.playPop();
+        renderPlayer(btn.dataset.key);
+      });
     });
 
-    // Evita selección al hacer doble clic rápido en cualquier zona
+    // Controles del menú de Ajustes (ruedita)
+    const settingsBtn = document.getElementById('settings-btn');
+    const settingsPanel = document.getElementById('settings-panel');
+    const sfxToggle = document.getElementById('sfx-toggle');
+    const sfxVolume = document.getElementById('sfx-volume');
+    const sfxVolLabel = document.getElementById('sfx-vol-label');
+    const ambientToggle = document.getElementById('ambient-toggle');
+    const ambientVolume = document.getElementById('ambient-volume');
+    const ambientVolLabel = document.getElementById('ambient-vol-label');
+    const testPopBtn = document.getElementById('test-pop-btn');
+
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundEngine.initOnInteraction();
+      const isOpen = settingsPanel.classList.toggle('visible');
+      settingsBtn.classList.toggle('open', isOpen);
+      settingsBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    settingsPanel.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener('click', () => {
+      if (settingsPanel.classList.contains('visible')) {
+        settingsPanel.classList.remove('visible');
+        settingsBtn.classList.remove('open');
+        settingsBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    sfxToggle.addEventListener('change', (e) => {
+      SoundEngine.setSfxEnabled(e.target.checked);
+    });
+
+    sfxVolume.addEventListener('input', (e) => {
+      const val = e.target.value;
+      sfxVolLabel.textContent = val + '%';
+      SoundEngine.setSfxVolume(val);
+    });
+
+    testPopBtn.addEventListener('click', () => {
+      SoundEngine.playPop();
+    });
+
+    ambientToggle.addEventListener('change', (e) => {
+      SoundEngine.setAmbientEnabled(e.target.checked);
+    });
+
+    ambientVolume.addEventListener('input', (e) => {
+      const val = e.target.value;
+      ambientVolLabel.textContent = val + '%';
+      SoundEngine.setAmbientVolume(val);
+    });
+
+    // Bloqueo de selección de texto
     document.addEventListener('selectstart', (e) => e.preventDefault());
   </script>
 </body>
